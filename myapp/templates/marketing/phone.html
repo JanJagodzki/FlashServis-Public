@@ -1,0 +1,66 @@
+<div class="preview" id="route-demo" role="group" aria-label="Przykładowa trasa serwisanta. Wybierz godzinę na mapie, aby zobaczyć zlecenie.">
+        <div class="city" aria-hidden="true"></div>
+        <canvas class="hero-network" aria-hidden="true"></canvas>
+        <svg class="route" viewBox="0 0 660 660" fill="none" aria-hidden="true">
+          <g transform="rotate(-16 200 330)" stroke-linejoin="round" stroke-linecap="round">
+            <g id="track">
+              <path id="leg-1" d="M265 128V184Q265 196 253 196H154Q142 196 142 208V239Q142 251 130 251H95Q83 251 83 263V294"/>
+              <path id="leg-2" d="M83 294V395Q83 408 96 408H214Q227 408 227 421V491"/>
+            </g>
+            <use href="#track" class="track-edge"/>
+            <use href="#track" class="track-line"/>
+            <use href="#leg-1" class="track-done"/>
+            <use href="#leg-2" class="track-done"/>
+            <g id="traveller" visibility="hidden">
+              <circle r="19" fill="currentColor" opacity=".16"/>
+              <circle r="8" fill="currentColor" stroke="white" stroke-width="3"/>
+            </g>
+          </g>
+        </svg>
+        <div class="times" role="group" aria-label="Wybierz wizytę">
+          {% for time, title, street, tasks in visits %}
+          <button type="button" class="stop" aria-pressed="{{ 'true' if loop.first else 'false' }}"
+                  aria-controls="job-{{ loop.index }}" aria-label="Wizyta {{ loop.index }}, {{ time }}, {{ title }}">
+            <span class="number">{{ loop.index }}</span><span class="hour">{{ time }}</span>
+          </button>
+          {% endfor %}
+        </div>
+        <div class="phone">
+          <div class="screen">
+            <div class="status" aria-hidden="true">
+              9:41
+              <svg viewBox="0 0 52 12" fill="currentColor">
+                <path d="M0 10V7h2v3zm3 0V5h2v5zm3 0V3h2v7zm3 0V1h2v9z"/>
+                <path d="M16 4q6-5.7 12 0m-10 2.2q4-3.8 8 0m-6 2.2q2-1.8 4 0" fill="none" stroke="currentColor" stroke-width="1.7"/>
+                <circle cx="22" cy="10" r="1"/>
+                <rect x="33" y="2" width="16" height="8" rx="2.4" fill="none" stroke="currentColor" stroke-opacity=".6"/>
+                <rect x="34.5" y="3.5" width="13" height="5" rx="1"/><path d="M50.5 4v4q3-2 0-4"/>
+              </svg>
+            </div>
+            <div class="app-bar">
+              <span class="app-logo">{{ icon('bolt') }}Flashserwis</span>
+              <span class="counter"><span id="current">1</span> / {{ visits|length }}</span>
+            </div>
+            <div class="sheets">
+              {% for time, title, street, tasks in visits %}
+              <article class="sheet" id="job-{{ loop.index }}" {% if not loop.first %}hidden{% endif %}>
+                <span class="slot">{{ icon('clock') }} {{ time }}</span>
+                <h2>{{ title }}</h2>
+                <div class="address">{{ icon('pin') }}ul. {{ street }}, Poznań</div>
+                <div class="work-title">Zakres prac <span class="count">1 z {{ tasks|length }}</span></div>
+                <div class="meter"><div></div></div>
+                {% for task in tasks %}
+                <label class="task">
+                  <input type="checkbox" {% if loop.first %}checked{% endif %}>
+                  <span>{{ icon('check') }}</span>{{ task }}
+                </label>
+                {% endfor %}
+              </article>
+              {% endfor %}
+            </div>
+            <button type="button" class="btn next"><span>Następna wizyta</span>{{ icon('arrow') }}</button>
+          </div>
+        </div>
+
+        <div class="sr-only" role="status"></div>
+      </div>

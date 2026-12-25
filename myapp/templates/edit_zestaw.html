@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Edytuj zestaw: {{ service_set.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <h2>Edytuj zestaw: {{ service_set.name }}</h2>
+
+  <form id="editSetForm" method="POST">
+
+    <div class="row">
+      <div class="col-md-12">
+        <label for="starting_point_text">📍 Miejsce początkowe:</label>
+        <input type="text"
+               class="form-control"
+               id="starting_point_text"
+               name="starting_point_text"
+               value="{{ service_set.starting_point_text or '' }}">
+      </div>
+    </div>
+
+    <div class="row mt-3">
+      <div class="col-md-4">
+        <label for="search_query">Szukany tekst:</label>
+        <input type="text" id="search_query"
+               name="search_query"
+               class="form-control"
+               value="{{ service_set.search_query or '' }}">
+      </div>
+      <div class="col-md-4">
+        <label for="date_from">Data od:</label>
+        <input type="date" id="date_from"
+               name="date_from"
+               class="form-control"
+               value="{{ service_set.search_date_from }}">
+      </div>
+      <div class="col-md-4">
+        <label for="date_to">Data do:</label>
+        <input type="date" id="date_to"
+               name="date_to"
+               class="form-control"
+               value="{{ service_set.search_date_to }}">
+      </div>
+    </div>
+
+    <div class="mt-3">
+      <label for="clientSearchInput">Szukaj klientów (lokalnie):</label>
+      <input type="text" id="clientSearchInput" class="form-control"
+             placeholder="Imię, nazwisko, telefon…">
+    </div>
+    <div class="row mt-2">
+      <div class="col-md-6">
+        <label for="dateFromInput">Data ostatniego serwisu od:</label>
+        <input type="date" id="dateFromInput" class="form-control">
+      </div>
+      <div class="col-md-6">
+        <label for="dateToInput">Data ostatniego serwisu do:</label>
+        <input type="date" id="dateToInput" class="form-control">
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mt-4">
+      <h3 class="mb-0">Lista klientów (tylko serwisy do zrobienia)</h3>
+
+      <div>
+        <!-- Generuj KP -->
+        <button type="submit"
+                name="action" value="generate_kp"
+                class="btn btn-primary">
+          📄 Generuj KP
+        </button>
+
+<!-- Podgląd wpisów zestawu -->
+      <button type="submit"
+              name="action" value="optimized"
+              formmethod="get"
+              formaction="{{ url_for('zestawy.zestaw_wpisy', set_id=service_set.id) }}"
+              class="btn btn-info ml-2">
+        📍 Podgląd wpisów
+      </button>
+
+      <!-- (tymczasowo) link do tej samej listy -->
+      <a href="{{ url_for('zestawy.zestaw_wpisy', set_id=service_set.id) }}"
+        class="btn btn-warning ml-2">
+        🗺 Lista wpisów (mapa w przygotowaniu)
+      </a>
+
+    <div class="table-responsive mt-3">
+      <table class="table table-hover" id="clientsTable">
+        <thead class="thead-dark">
+          <tr>
+            <th>✔</th>
+            <th>👤 Imię i Nazwisko</th>
+            <th>📞 Telefon</th>
+            <th>📍 Adres</th>
+            <th>🏢 Powiat</th>
+            <th>🗺 Województwo</th>
+            <th>🛠 Sprzęt</th>
+            <th>📅 Ostatni serwis</th>
+            <th>Akcja</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for c in filtered_clients %}
+          {% set sr = c.service_records.order_by(
+                         ServiceRecord.service_date.desc()).first() %}
+          <tr id="client-row-{{ c.id }}">
+            <td>
+              <input type="checkbox" name="client" value="{{ c.id }}"
+                     {% if c in service_set.clients %}checked{% endif %}>
+            </td>
+            <td>{{ c.first_name }} {{ c.last_name }}</td>
+            <td>{{ c.phone }}</td>
+            <td>{{ c.address }}, {{ c.city }}</td>
+            <td>{{ c.county }}</td>
+            <td>{{ c.voivodeship }}</td>
+            <td>
+              {# sprzęt przypisany do klienta #}
+              {% set eq_list = Equipment.query.filter_by(client_id=c.id).all() %}
+              {% for eq in eq_list %}
+                {{ eq.name }} ({{ eq.eq_type }})<br>
+              {% endfor %}
+            </td>
+            <td>{{ c.last_service }}</td>
+            <td>
+              {% if sr and not sr.completed %}
+                <a href="{{ url_for('zestawy.mark_service_completed',
+                                     client_id=c.id) }}"
+                   class="btn btn-sm btn-success service-complete"
+                   data-client-id="{{ c.id }}">
+                  Serwis wykonany
+                </a>
+              {% elif sr and sr.completed %}
+                <span class="text-success">Serwis wykonany</span>
+              {% endif %}
+              <a href="{{ url_for('client.edit_client',
+                                  client_id=c.id) }}"
+                 class="btn btn-sm btn-secondary mt-1">
+                Edytuj
+              </a>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-4">
+      <button type="submit"
+              name="action" value="save_set"
+              class="btn btn-success">
+        ✅ Zapisz zestaw
+      </button>
+    </div>
+
+  </form>
+</div>
+
+<script src="{{ url_for('static', filename='js/pages/edit_zestaw.js') }}?v=1"></script>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% set pages = [
+    ('dashboard.dashboard', 'Panel'),
+    ('client.real_clients', 'Klienci'),
+    ('client.service_jobs', 'Serwis'),
+    ('zestawy.zestawy', 'Zestawy'),
+    ('client.payments', 'Płatności'),
+    ('dashboard.statistics', 'Statystyki')
+] %}
+<nav class="workspace-nav navbar-expand-lg" aria-label="Główna">
+  <div class="workspace-bar">
+    <a class="workspace-logo" href="{{ url_for('dashboard.dashboard') }}">
+      <img src="{{ url_for('static', filename='saas/mark.svg') }}" width="33" height="33" alt="">
+      Flashserwis
+    </a>
+    <button class="workspace-toggle navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav"
+            aria-controls="navbarNav" aria-expanded="false" aria-label="Przełącz nawigację">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <div class="workspace-pages">
+        {% for endpoint, label in pages %}
+          <a href="{{ url_for(endpoint) }}"{% if endpoint == request.endpoint %} aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </div>
+      <div class="workspace-tools">
+        <a href="{{ url_for('zestawy.automatic_set') }}" title="Automatyczne tworzenie zestawu" class="workspace-route">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="5" cy="6" r="3"/><circle cx="19" cy="18" r="3"/><path d="M8 6h9a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h9"/></svg>
+          Zaplanuj trasę
+        </a>
+        <a href="{{ url_for('client.add_client') }}" class="workspace-add">
+          <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 8h12M8 2v12"/></svg>
+          Dodaj klienta
+        </a>
+        <span class="workspace-user">{{ 'Demo' if session.get('demo_until') else current_user.username }}</span>
+        <a class="workspace-logout" href="{{ url_for('auth.logout') }}" aria-label="Wyloguj" title="Wyloguj">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H4v16h6M10 12h11m-5-5 5 5-5 5"/></svg>
+          <span>Wyloguj</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>

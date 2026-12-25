@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+{% block title %}Zestaw, {{ service_set.name }}{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/druk_kp/layout.css') }}?v=1">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/druk_kp/preview-and-print.css') }}?v=1">
+
+<div class="container-fluid route-page">
+  <section class="set-summary-panel">
+    <div>
+      <h2 class="set-title">{{ service_set.name }}</h2>
+
+      <div class="set-meta">
+        <span class="meta-pill">
+          📅 Data:
+          <strong>{{ service_set.execution_date or 'brak' }}</strong>
+        </span>
+
+        <span class="meta-pill">
+          👥 Liczba wizyt:
+          <strong>{{ rows|length }}</strong>
+        </span>
+      </div>
+    </div>
+
+    <div class="document-actions">
+      <a
+        class="btn btn-document"
+        href="{{ url_for('zestawy.druk_lista_pdf', set_id=service_set.id) }}"
+      >
+        🖨 Drukuj listę
+      </a>
+
+      <a
+        class="btn btn-document"
+        href="{{ url_for('zestawy.druk_kp_2up_landscape', set_id=service_set.id) }}"
+        target="_blank"
+        rel="noopener"
+      >
+        📄 Drukuj dokumenty KP
+      </a>
+
+      <button
+        type="button"
+        id="btn-print-selected-kp"
+        class="btn btn-selected-kp"
+        data-base-url="{{ url_for('zestawy.druk_kp_2up_landscape', set_id=service_set.id) }}"
+        disabled
+      >
+        ☑ Drukuj KP dla wybranych
+        <span id="selected-kp-count">(0)</span>
+      </button>
+
+      <a
+        class="btn btn-outline-secondary"
+        href="{{ url_for('zestawy.zestawy', tab='archiwalne') }}"
+      >
+        ← Powrót do zestawów
+      </a>
+    </div>
+  </section>
+
+  <div class="operations-header">OPERACJE ZESTAWU</div>
+
+  <div class="top-tools-grid">
+    <section class="route-panel">
+    <div class="route-panel-title">
+      <span>📍</span>
+      <span>Planowanie kolejności przejazdu</span>
+    </div>
+
+    <div class="route-controls">
+      <div class="route-field">
+        <label for="start-point">Punkt startowy</label>
+        <input
+          id="start-point" {% if route_plan %}readonly{% endif %}
+          class="form-control"
+          placeholder="np. Józefa Chełmońskiego 20, Poznań"
+          value="{{ service_set.starting_point_text or '' }}"
+          autocomplete="street-address"
+        >
+      </div>
+
+      <div class="route-actions">
+        <button id="btn-sort-drive" {% if route_plan %}disabled title="Kolejność i dni zapisane w kreatorze"{% endif %} class="btn btn-primary font-weight-bold">
+          ↕ Sortuj trasę
+        </button>
+
+        <button id="btn-build-route" class="btn btn-success font-weight-bold" {% if not route_plan %}disabled{% endif %}>
+          🗺 Otwórz trasę
+        </button>
+      </div>
+    </div>
+
+    {% if route_plan and route_plan.days|length>1 %}<label class="mt-3" for="route-day" data-look="font-size-12px">Dzień trasy</label><select id="route-day" class="form-select">{% for day in route_plan.days %}<option value="{{ day.date }}">{{ day.label }}</option>{% endfor %}</select>{% endif %}
+    <div id="route-start-choices" class="mt-3" hidden></div>
+    <label class="route-option" for="loop-back">
+      <input type="checkbox" id="loop-back" checked {% if route_plan %}disabled{% endif %}>
+      <span>Po ostatniej wizycie wróć do punktu startowego</span>
+    </label>
+  </section>
+{% include 'druk_kp/_sms-panel.html' %}
+  </div>
+
+  <section class="jobs-panel full-bleed">
+    <div class="jobs-panel-header">
+      <h5>Wizyty w zestawie</h5>
+      <span class="jobs-count">Łącznie: <strong>{{ rows|length }}</strong></span>
+    </div>
+
+    <div class="jobs-table-wrap">
+      <table class="table table-hover jobs-table">
+        <thead>
+          <tr>
+            <th data-look="width-60px">Lp.</th>
+            <th data-look="min-width-190px">Klient</th>
+            <th data-look="min-width-135px">Telefon</th>
+            <th data-look="min-width-190px">Adres</th>
+            <th data-look="min-width-130px">Miasto</th>
+            <th data-look="min-width-175px">Województwo / powiat</th>
+            <th data-look="min-width-210px">Urządzenie</th>
+            <th data-look="min-width-130px">Termin</th>
+            <th data-look="width-68px">Um.</th>
+            <th data-look="width-68px">Zk.</th>
+            <th data-look="width-70px">KP</th>
+            <th data-look="width-85px">Podgląd</th>
+            <th class="kp-selection-cell">
+              <div>Zaznacz KP</div>
+              <div class="kp-check-wrap mt-1">
+                <input
+                  type="checkbox"
+                  id="kp-select-all"
+                  class="kp-check-input"
+                  aria-label="Zaznacz wszystkie wizyty do wydruku KP"
+                >
+                <label
+                  for="kp-select-all"
+                  class="kp-check-box"
+                  title="Zaznacz lub odznacz wszystkie"
+                ></label>
+              </div>
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for j, c in rows %}
+          {% set planned=planned_jobs.get(j.id) %}
+          {% if planned and loop.changed(planned.day) %}<tr class="route-day-row"><td colspan="13" data-look="background-eee8fa">Plan wizyt · {{ planned.day }}</td></tr>{% endif %}
+          <tr
+            data-job-id="{{ j.id }}" data-plan-day="{{ planned.day if planned else '' }}"
+            data-waypoint="{% if c.place_id %}place_id:{{ c.place_id }}{% else %}{{ ((c.address or '') ~ ', ' ~ (c.postal_code or '') ~ ' ' ~ (c.city or '') ~ ', ' ~ (c.voivodeship or '') ~ ', Polska')|trim }}{% endif %}"
+          >
+            <td><strong>{{ loop.index }}</strong></td>
+
+            <td class="client-cell">
+              <button type="button" class="fs-client-map client-name" data-map-client="{{ c.id }}" data-map-set="{{ service_set.id }}">{{ c.name or 'brak' }} ↗</button>
+              <span class="cell-secondary">ID wizyty: {{ j.id }}</span>
+            </td>
+
+            <td>
+              {% if c.phone %}
+                <a class="phone-link" href="tel:{{ c.phone|replace(' ', '') }}">
+                  {{ c.phone }}
+                </a>
+              {% else %}
+                <span class="text-muted">brak</span>
+              {% endif %}
+            </td>
+
+            <td class="address-cell">
+              <span>{{ c.address or 'brak' }}</span>
+              {% if c.postal_code %}
+                <span class="cell-secondary">{{ c.postal_code }}</span>
+              {% endif %}
+            </td>
+
+            <td>{{ c.city or 'brak' }}</td>
+
+            <td>
+              <span>{{ c.voivodeship or 'brak' }}</span>
+              {% if c.county %}
+                <span class="cell-secondary">{{ c.county }}</span>
+              {% endif %}
+            </td>
+
+            <td class="equipment-cell">
+              {% if j.equipment %}
+                <span class="client-name">{{ j.equipment.name }}</span>
+                {% if j.equipment.eq_type %}
+                  <span class="cell-secondary">{{ j.equipment.eq_type }}</span>
+                {% endif %}
+              {% else %}
+                <span class="text-muted">brak</span>
+              {% endif %}
+            </td>
+
+            <td>
+              {% if planned %}<span class="date-badge">{{ planned.day }} · {{ planned.arrival }} do {{ planned.departure }}</span><small class="cell-secondary">Termin serwisu: {{ j.scheduled_date }}</small>{% elif j.scheduled_date %}
+                <span class="date-badge">{{ j.scheduled_date.strftime('%Y-%m-%d') }}</span>
+              {% else %}
+                <span class="text-muted">brak</span>
+              {% endif %}
+            </td>
+
+            <td>
+              {% if j.visit_scheduled %}✅{% endif %}
+            </td>
+
+            <td>
+              {% if j.completed %}✅{% endif %}
+            </td>
+
+            <td>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-success icon-action"
+                title="Edytuj dokument KP dla tej wizyty"
+                aria-label="Edytuj dokument KP"
+                data-action="kp-one"
+                data-job-id="{{ j.id }}"
+              >
+                <i class="bi bi-cash-stack"></i>
+              </button>
+            </td>
+
+            <td>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-primary preview-service-job icon-action"
+                data-job-id="{{ j.id }}"
+                title="Pokaż i edytuj szczegóły serwisu"
+                aria-label="Pokaż szczegóły serwisu"
+              >
+                <i class="bi bi-card-list"></i>
+              </button>
+            </td>
+
+            <td class="kp-selection-cell">
+              <div class="kp-check-wrap">
+                <input
+                  type="checkbox"
+                  id="kp_select_{{ j.id }}"
+                  class="kp-check-input kp-job-select"
+                  value="{{ j.id }}"
+                  aria-label="Zaznacz dokument KP dla {{ c.name or 'klienta' }}"
+                >
+                <label
+                  for="kp_select_{{ j.id }}"
+                  class="kp-check-box"
+                  title="Uwzględnij w wydruku KP"
+                ></label>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="13" class="text-center empty-row">
+              Brak wpisów w tym zestawie.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- Modal Bootstrap -->
+{% include 'druk_kp/dialogs.html' %}
+
+<script src="{{ url_for('static', filename='js/pages/druk_kp/print.js') }}?v=1"></script>
+<script src="{{ url_for('static', filename='js/pages/druk_kp/preview.js') }}?v=1"></script>
+<script src="{{ url_for('static', filename='js/pages/druk_kp/route.js') }}?v=1"></script>
+
+{% endblock %}

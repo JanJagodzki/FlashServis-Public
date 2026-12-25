@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Automatyczne tworzenie zestawu{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/auto_set.css') }}?v=1">
+<div class="auto-set-page">
+  <div class="fs-page-heading auto-heading"><span>Automatyczne tworzenie zestawu</span><span class="new-feature">NOWOŚĆ</span></div>
+  {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="{{ url_for('zestawy.automatic_set') }}#proposal" class="auto-card">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="auto-section-title"><span>1</span> Dzień i obszar</div>
+    <div class="auto-grid">
+      <label>Pierwszy dzień<input type="date" name="day" value="{{ values.day }}" min="{{ today }}" required></label>
+      <label>Nazwa zestawu<input name="name" maxlength="100" value="{{ values.name }}" placeholder="Zestaw na wybrany dzień"></label>
+      <div class="auto-wide"><label>Adres startu<input name="origin_address" value="{{ values.origin_address }}" maxlength="200" placeholder="Ulica i numer, miejscowość" required autocomplete="street-address"></label><button class="btn btn-outline-primary mt-2" type="submit" name="action" value="locate" formnovalidate>Znajdź adres</button></div>
+      {% if choices %}<fieldset class="auto-wide origin-choices"><legend>Wybierz adres</legend>{% for choice in choices %}<label><input type="radio" name="origin_choice" value="{{ choice.token }}" {% if values.origin_choice==choice.token %}checked{% endif %} required><span>{{ choice.label }}</span></label>{% endfor %}</fieldset>{% endif %}
+      <label>Serwisy do<input type="date" name="due_to" value="{{ values.due_to }}" required><small>Do tej daty włącznie, bez dolnej granicy, również wszystkie zaległe serwisy.</small></label>
+      <label>Województwo<select name="region" aria-label="Województwo"><option value="">Wszystkie</option>{% for r in regions %}<option {% if values.region==r %}selected{% endif %}>{{ r }}</option>{% endfor %}</select></label>
+      <label>Powiat<select name="county" aria-label="Powiat"><option value="">Wszystkie</option>{% for r in counties %}<option {% if values.county==r %}selected{% endif %}>{{ r }}</option>{% endfor %}</select></label>
+      <label class="auto-wide">Dobierz spoza województwa (km od startu)<input type="number" name="outside_km" value="{{ values.outside_km if values.outside_km is not none else '' }}" min="0" step="any" placeholder="Opcjonalnie, odległość po drogach"></label>
+      <label class="auto-wide">Dobierz przy klientach (km)<input type="number" name="near_clients_km" value="{{ values.near_clients_km if values.near_clients_km is not none else '' }}" min="0" step="any" placeholder="Opcjonalnie, także poza województwem i powiatem"></label>
+    </div>
+    <div class="auto-section-title"><span>2</span> Limity dnia</div>
+    <div class="auto-grid">
+      <label>Początek pracy<input type="time" name="start" value="{{ values.start }}" required></label>
+      <label>Koniec pracy<input type="time" name="finish" value="{{ values.finish }}" required></label>
+      <label>Maks. dojazd od startu (km, opcjonalnie)<input type="number" name="radius" value="{{ values.radius if values.radius is not none else '' }}" min="0" step="any" placeholder="Bez limitu"></label>
+      <label>Maks. klientów (opcjonalnie)<input type="number" name="visits" value="{{ values.visits if values.visits is not none else '' }}" min="1" step="1" placeholder="Bez limitu"></label>
+      <label>Minuty na urządzenie<input type="number" name="duration" value="{{ values.duration }}" min="10" max="240" required></label>
+      <label>Rezerwa czasu (min)<input type="number" name="buffer" value="{{ values.buffer }}" min="0" max="120" required></label>
+      <label>Maks. km dziennie (opcjonalnie)<input type="number" name="max_km" value="{{ values.max_km if values.max_km is not none else '' }}" min="0" step="any" placeholder="Bez limitu"></label>
+      <label>Priorytet (opcjonalnie)<select name="priority" aria-label="Priorytet"><option value="" {% if not values.priority %}selected{% endif %}>Bez preferencji</option><option value="nearest" {% if values.priority=='nearest' %}selected{% endif %}>Najbliższe wizyty</option><option value="oldest" {% if values.priority=='oldest' %}selected{% endif %}>Najstarsze terminy</option></select></label>
+    </div>
+    <div class="auto-grid">
+      <label>Spalanie benzyny (l/100 km)<input name="fuel_l100" type="number" min="0" step="any" value="{{ values.fuel_l100 if values.fuel_l100 is not none else '' }}" placeholder="Opcjonalnie"></label>
+    </div>
+    <div class="auto-actions"><small>Wszystkie niezakończone serwisy aktywnych klientów do wybranej daty, również z innych zestawów.</small><button class="btn btn-primary" type="submit">Zaproponuj zestaw <span aria-hidden="true">→</span></button></div>
+  </form>
+  {% if result is not none %}
+  <section class="auto-card" id="proposal" aria-label="Propozycja zestawu">
+    <div class="auto-section-title"><span>3</span> Plan od {{ values.day }}</div><p class="auto-note">Start: {{ result.origin.label }}</p>
+    {% if result.stops %}
+    <div class="auto-metrics"><div><strong>{{ result.stops|length }}</strong><span>klientów · {{ result.jobs }} serwisów</span></div><div><strong>{{ ("%.2f"|format(result.km))|replace(".", ",") }} km</strong><span>bez powrotu</span></div><div><strong>{{ result.days|length }}</strong><span>dni pracy</span></div></div>
+    {% if result.fuel_cost is not none %}<div class="auto-metrics"><div><strong>{{ ("%.2f"|format(result.fuel_cost))|replace(".", ",") }} zł</strong><span>Koszt benzyny · wszystkie dni</span></div><div><strong>{{ ("%.2f"|format(result.fuel_liters))|replace(".", ",") }} l</strong><span>Zużycie przy {{ values.fuel_l100 }} l/100 km</span></div></div>{% endif %}
+    {% if result.fuel_quote %}<p class="auto-note">{{ result.fuel_quote.kind }}: {{ ("%.2f"|format(result.fuel_quote.price))|replace(".", ",") }} zł/l · od {{ result.fuel_quote.date }} · <a href="{{ result.fuel_quote.url }}" target="_blank" rel="noopener">{{ result.fuel_quote.source }}</a></p>{% elif values.fuel_l100 is not none and values.fuel_l100!='' %}<p class="auto-note">Cena Pb95 chwilowo niedostępna, koszt benzyny nie został wyliczony.</p>{% endif %}
+    <p class="auto-note">Kilometry według tras drogowych OSRM / OpenStreetMap. Czas przejazdu bez bieżących korków. Trasa kończy się u ostatniego klienta, bez powrotu.</p>
+    <div class="table-responsive"><table class="table auto-proposal"><thead><tr><th>Lp.</th><th>Klient / adres</th><th>Serwisy</th><th>Proponowane godziny</th><th>Dojazd</th></tr></thead><tbody>
+    {% for stop in result.stops %}{% if loop.changed(stop.day) %}<tr class="auto-day-row"><td colspan="5" data-look="background-eee8fa">Dzień {{ stop.day_label }} · start {{ values.start }}</td></tr>{% endif %}<tr><td>{{ loop.index }}</td><td><strong>{{ stop.client.name }}</strong><small>{{ stop.client.address or '' }}, {{ stop.client.city or '' }}</small></td><td>{% for job in stop.jobs %}<div>{{ job.equipment.name if job.equipment else 'Serwis' }} <small>Termin: {{ job.scheduled_date.strftime('%d.%m.%Y') }}</small></div>{% endfor %}</td><td class="text-nowrap">{{ stop.arrival }} do {{ stop.departure }}</td><td class="text-nowrap">{{ ("%.2f"|format(stop.km))|replace(".", ",") }} km</td></tr>{% endfor %}
+    </tbody></table></div>
+    <form method="post" class="auto-actions"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="save"><input type="hidden" name="proposal" value="{{ proposal }}"><small>Zatwierdzenie przeniesie wskazane serwisy z dotychczasowych zestawów do nowego. Zapis zachowa kolejność i podział na dni. Każdy dzień zaczyna się pod adresem startowym i kończy u ostatniego klienta, bez powrotu. Terminy serwisów pozostają bez zmian.</small><button type="submit" class="btn btn-primary">Utwórz i przypisz wizyty</button></form>
+    {% else %}<p class="auto-empty">Brak wizyt spełniających warunki. Zmień zakres terminów, obszar lub limity.</p>{% endif %}
+    {% if result.skipped %}<details class="auto-skipped" open><summary>Pominięte wpisy</summary>{% for reason, count in result.skipped.items() %}<div>{{ reason }} <strong>{{ count }}</strong></div>{% endfor %}</details>{% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,134 @@
+#bulk-set-panel {
+  border: 1px solid #ded9ef;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 8px 26px #24165a0c !important;
+  background: #fff;
+}
+#bulk-set-panel .fs-basket-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 22px;
+  background: linear-gradient(110deg, #1e1097, #4d38c2);
+  color: #fff;
+  border: 0;
+  font-weight: 650;
+}
+.fs-basket-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  margin-left: 9px;
+  padding: 0 8px;
+  border-radius: 9px;
+  background: #ffffff26;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.fs-basket-clear {
+  border: 1px solid #ffffff50;
+  background: #ffffff12;
+  color: white;
+  padding: 5px 12px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.fs-basket-clear:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#bulk-set-panel .card-body {
+  padding: 22px;
+}
+#bulk-set-panel .form-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #625677;
+  margin-bottom: 8px;
+}
+#bulk-set-select {
+  height: 48px;
+  border: 1px solid #ded9ed;
+  border-radius: 11px;
+  width: 100%;
+  padding: 0 12px;
+  background: #fbfaff;
+  color: #32264c;
+}
+#selected-jobs-box {
+  min-height: 48px;
+  max-height: 148px;
+  overflow: auto;
+  border: 1px solid #e5e0ef;
+  border-radius: 11px;
+  padding: 8px;
+  background: #fbfaff;
+}
+#selected-jobs-list {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+#selected-jobs-list:empty:before {
+  content: 'Zaznacz serwisy na liście';
+  color: #90869d;
+  font-size: 13px;
+  padding: 5px;
+}
+#selected-jobs-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px 5px 11px;
+  border-radius: 8px;
+  background: #ece8fa;
+  color: #39296b;
+  font-size: 12px;
+  max-width: 100%;
+}
+#selected-jobs-list li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#selected-jobs-list li button {
+  border: 0;
+  background: transparent;
+  color: #67548a;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 17px;
+  line-height: 1;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+#btn-add-to-set {
+  min-height: 48px;
+  border-radius: 11px;
+  font-size: 13px;
+}
+#btn-add-to-set:disabled {
+  opacity: 0.5;
+}
+#bulk-set-panel button:focus-visible,
+#bulk-set-select:focus-visible {
+  outline: 3px solid #b6a5ef;
+  outline-offset: 3px;
+}
+@media (max-width: 767px) {
+  #bulk-set-panel .card-body {
+    padding: 16px;
+  }
+  #bulk-set-panel .fs-basket-heading {
+    padding: 14px 16px;
+  }
+  #bulk-set-panel .row > div {
+    margin-bottom: 12px;
+  }
+}

@@ -1,0 +1,38 @@
+.form-table td {
+  padding: 5px 10px;
+  vertical-align: middle;
+}
+
+.form-table input,
+.form-table select,
+.form-table textarea {
+  width: 100%;
+}
+
+#postal_code {
+  width: 110px;
+  max-width: 110px;
+
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-align: center;
+
+  padding: 6px 8px;
+
+  border: 1px solid #aaa;
+  border-radius: 4px;
+
+  font-family: monospace;
+}
+
+#postal_code::placeholder {
+  color: #999;
+  opacity: 1;
+}
+
+#postal_code:focus {
+  border-color: #3399cc;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(51, 153, 204, 0.15);
+}

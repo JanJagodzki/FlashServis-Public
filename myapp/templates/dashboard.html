@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Plan pracy{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/dashboard/styles.css') }}?v=3">
+
+<header class="command-head"><div><h1>Plan pracy</h1><p>Terminy wizyt i trasy serwisantów</p></div><a href="{{ url_for('zestawy.automatic_set') }}">Utwórz zestaw →</a></header>
+<div class="command-kpis"><div><strong>{{ overview.today }}</strong><span>Do zrobienia dziś</span></div><div><strong>{{ overview.overdue }}</strong><span>Zaległe serwisy</span></div><div><strong>{{ overview.next_week }}</strong><span>Najbliższe 7 dni</span></div><div><strong>{{ overview.active_sets }}</strong><span>Otwarte zestawy</span></div></div>
+<div class="service-map-app">
+  <section class="planner-toolbar" aria-label="Sterowanie mapą">
+    <div class="planner-field">
+      <label for="voivodeship-select">Województwo</label>
+      <select id="voivodeship-select">
+        <option value="">Cała Polska</option>
+        {% for value in voivodeships %}<option value="{{ value }}">{{ value }}</option>{% endfor %}
+      </select>
+    </div>
+
+    <div class="planner-field">
+      <label for="county-select">Powiat</label>
+      <select id="county-select" disabled>
+        <option value="">Wszystkie powiaty</option>
+      </select>
+    </div>
+
+    <div class="planner-field">
+      <label for="date-from">Serwis od</label>
+      <input id="date-from" type="date" value="" autocomplete="off">
+    </div>
+
+    <div class="planner-field">
+      <label for="date-to">Serwis do</label>
+      <input id="date-to" type="date" value="" autocomplete="off">
+    </div>
+
+    <div class="planner-field start-field">
+      <label for="start-point-input">Miejsce startowe</label>
+      <div class="start-input-group">
+        <input id="start-point-input" type="text" placeholder="np. Poznań, Lipowa 12">
+        <button id="start-point-button" class="planner-button" type="button">
+          <i class="fas fa-flag-checkered mr-1"></i> Ustaw
+        </button>
+      </div>
+    </div>
+
+    <div class="planner-field set-field">
+      <label for="set-select">Zestaw serwisanta</label>
+      <select id="set-select">
+        <option value="">Wszystkie niezakończone serwisy</option>
+        {% for item in active_sets %}
+          <option value="{{ item.id }}">
+            {{ item.name }}{% if item.execution_date %} · {{ item.execution_date }}{% endif %} · {{ item.clients }} pkt
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <button id="refresh-button" class="planner-button primary" type="button">
+      <i class="fas fa-rotate mr-1"></i> Odśwież
+    </button>
+
+    <div id="set-toolbar" class="set-toolbar">
+      <div class="radius-group" aria-label="Odległość od trasy">
+        <strong>Blisko trasy:</strong>
+        <button type="button" class="radius-button" data-radius="10">10 km</button>
+        <button type="button" class="radius-button active" data-radius="25">25 km</button>
+        <button type="button" class="radius-button" data-radius="50">50 km</button>
+        <button type="button" class="radius-button" data-radius="100">100 km</button>
+      </div>
+      <div id="selected-set-name" class="set-name"></div>
+      <button id="open-set-button" class="planner-button" type="button" disabled>
+        <i class="fas fa-arrow-up-right-from-square mr-1"></i> Otwórz zestaw
+      </button>
+      <button id="print-kp-button" class="planner-button green" type="button" disabled>
+        <i class="fas fa-print mr-1"></i> Drukuj KP
+      </button>
+      <div class="route-fuel"><label>Spalanie (l/100 km)<input id="route-fuel-l100" type="number" min="0" step="any" placeholder="np. 8"></label><small id="route-fuel-source"></small><output id="route-fuel-cost" aria-live="polite"></output></div>
+    </div>
+  </section>
+
+  <section class="map-workspace">
+    <div id="service-map"></div>
+    <div id="map-counters" class="map-counters"></div>
+
+    <div id="map-legend" class="map-legend">
+      <div id="legend-route" class="legend-row" hidden><span class="legend-line"></span> Trasa zestawu</div>
+      <div id="legend-start" class="legend-row" hidden><span class="legend-dot" data-look="background-17233d"></span> Miejsce startowe</div>
+      <div id="legend-stop" class="legend-row" hidden><span class="legend-dot" data-look="background-2457d6"></span> Punkt zestawu</div>
+      <div id="legend-near" class="legend-row" hidden><span class="legend-dot" data-look="background-138a58"></span> Serwis do dodania</div>
+      <div id="legend-upcoming" class="legend-row"><span class="legend-dot" data-look="background-16a34a"></span> Termin po dzisiaj</div>
+      <div id="legend-today" class="legend-row"><span class="legend-dot" data-look="background-d97706"></span> Termin dzisiaj</div>
+      <div id="legend-overdue" class="legend-row"><span class="legend-dot pulse-red" data-look="background-dc2626"></span> Termin minął</div>
+      <div id="legend-no-date" class="legend-row"><span class="legend-dot" data-look="background-64748b"></span> Brak daty</div>
+    </div>
+
+    <div id="map-status" class="map-status">
+      <i class="fas fa-spinner fa-spin"></i><span>Wczytywanie mapy…</span>
+    </div>
+  </section>
+</div>
+
+<div id="job-modal" class="job-modal" hidden>
+  <div class="job-modal-backdrop" data-close-job-modal></div>
+  <section class="job-modal-card" role="dialog" aria-modal="true" aria-labelledby="job-modal-title">
+    <header class="job-modal-head">
+      <strong id="job-modal-title">Najnowszy serwis klienta</strong>
+      <button class="job-modal-close" type="button" data-close-job-modal aria-label="Zamknij">×</button>
+    </header>
+    <div id="job-modal-body" class="job-modal-body"></div>
+  </section>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module" src="{{ url_for('static', filename='js/pages/dashboard/controls.js') }}?v=3"></script>
+
+{% endblock %}

@@ -1,0 +1,105 @@
+{% macro icon(name) -%}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{% if name == 'camera' %}<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13.5" r="3.5"/>
+{% elif name == 'calendar' %}<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 4v4m-2-2h4"/>
+{% elif name == 'arrow' %}<path d="m14 6-6 6 6 6"/>
+{% elif name == 'phone' %}<path d="m7 3 3 5-3 2a15 15 0 0 0 7 7l2-3 5 3-1 4C10 23 1 14 3 4z"/>
+{% elif name == 'image' %}<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 7"/>
+{% elif name == 'comment' %}<path d="M21 11a8 8 0 0 1-8 8H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/><path d="M7 8h10M7 12h7"/>
+{% elif name == 'check' %}<path d="m5 12 4 4L19 6"/>
+{% elif name == 'pin' %}<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/>
+{% endif %}</svg>
+{%- endmacro %}
+{% set mobile_url = url_for('client.mobile_service_job', job_id=job.id) %}
+{% set full_url = url_for('client.service_job_preview', job_id=job.id) %}
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#5541db">
+  <meta name="flashservis-mobile-version" content="4">
+  <title>Wizyta #{{ job.id }} · FlashServis</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='saas/identity.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='flashservis_mobile/mobile_service.css') }}?v=5">
+  <link rel="stylesheet" href="{{ url_for('static', filename='flashservis_mobile/visit.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/select-theme.css') }}?v=20261101-1">
+</head>
+<body>
+<div class="mobile-shell">
+  <header class="topbar">
+    <a class="icon-button" href="{{ full_url }}" aria-label="Otwórz pełny podgląd">{{ icon('arrow') }}</a>
+    <a class="brand" href="{{ mobile_url }}"><img width="29" height="29" src="{{ url_for('static', filename='saas/mark.svg') }}" alt="">Flashserwis</a>
+    {% if phone %}<a class="icon-button" href="tel:{{ phone }}" aria-label="Zadzwoń do klienta">{{ icon('phone') }}</a>{% else %}<span class="topbar-spacer"></span>{% endif %}
+  </header>
+  <main>
+    {% for category, message in get_flashed_messages(with_categories=true) %}<div class="notice success" role="status">{{ icon('check') }}<span>{{ message }}</span></div>{% endfor %}
+    {% if error %}<div class="notice error" role="alert" id="form-error" tabindex="-1">{{ error }}</div>{% endif %}
+    <section class="visit-hero" aria-labelledby="visit-title">
+      <div class="eyebrow"><span>WIZYTA SERWISOWA · #{{ job.id }}</span><span class="status {{ 'done' if job.completed else '' }}">{{ 'Wykonany' if job.completed else 'Do wykonania' }}</span></div>
+      <h1 id="visit-title">{{ job.client.name if job.client else 'Klient' }}</h1>
+      {% if job.client and (job.client.address or job.client.city) %}
+      {% set address = ((job.client.address or '') ~ ' ' ~ (job.client.postal_code or '') ~ ' ' ~ (job.client.city or '')).strip() %}
+      <a class="address" href="https://www.google.com/maps/search/?api=1&amp;query={{ address|urlencode }}" target="_blank" rel="noopener">{{ icon('pin') }}<span>{{ address }}</span></a>
+      {% endif %}
+      <div class="visit-summary">
+        <div><span class="muted">Termin wizyty</span><strong>{{ job.scheduled_date.strftime('%d.%m.%Y') if job.scheduled_date else 'Nie ustalono' }}</strong></div>
+        <div class="align-right"><span class="muted">Kwota</span><strong>{{ '%.2f'|format(job.cost or 0)|replace('.', ',') }} <small>zł</small></strong></div>
+      </div>
+      <div class="device"><span class="device-label">URZĄDZENIE</span><p>{{ job.equipment.name if job.equipment else 'Brak urządzenia' }}</p>{% if job.equipment and job.equipment.eq_type %}<span class="muted">{{ job.equipment.eq_type }}</span>{% endif %}</div>
+    </section>
+    <nav class="quick-actions" aria-label="Akcje wizyty">
+      <a class="button primary" href="#photos">{{ icon('camera') }}Dodaj zdjęcie</a>
+      <a class="button secondary" href="#plan">{{ icon('calendar') }}Nowy serwis</a>
+    </nav>
+    <section class="card" aria-labelledby="scope-title">
+      <div class="section-heading"><div><span class="section-kicker">PODGLĄD</span><h2 id="scope-title">Zakres serwisu</h2></div><span class="count">{{ service_lines|length }} poz.</span></div>
+      <ul class="service-list">{% for line in service_lines %}<li><span>{{ line.name or 'Serwis całkowity' }}</span><strong>{{ '%.2f'|format(line.price or 0)|replace('.', ',') }} zł</strong></li>{% endfor %}</ul>
+    </section>
+    <section class="card" id="photos" aria-labelledby="photos-title">
+      <div class="section-heading"><div class="heading-with-icon"><span class="section-icon">{{ icon('camera') }}</span><h2 id="photos-title">Zdjęcia z wizyty</h2></div><span class="count">{{ photos|length }}</span></div>
+      <p class="hint">Zrób zdjęcie urządzenia lub wybierz je z telefonu.</p>
+      <form method="post" action="{{ mobile_url }}" enctype="multipart/form-data" id="photo-form">
+        <input type="hidden" name="mobile_token" value="{{ mobile_token }}"><input type="hidden" name="action" value="photo">
+        <div class="photo-buttons js-only" hidden><button type="button" class="button secondary" data-photo-source="camera">{{ icon('camera') }}Aparat</button><button type="button" class="button secondary" data-photo-source="gallery">{{ icon('image') }}Galeria</button></div>
+        <label class="file-fallback" id="photo-input-label" for="photo-input">Wybierz zdjęcie</label>
+        <input type="file" id="photo-input" name="photo" accept="image/*" capture="environment" required>
+        <div class="selected-photo" id="selected-photo" hidden><img id="photo-preview" alt="Wybrane zdjęcie"><span id="photo-filename"></span></div>
+        <button type="submit" class="button primary full-width" id="photo-submit">Zapisz zdjęcie</button>
+        <p class="hint upload-status" id="photo-status" role="status" aria-live="polite"></p>
+      </form>
+      {% if photos %}<div class="photo-grid">{% for photo in photos %}<a href="{{ url_for('static', filename='uploads/clients/' ~ job.client_id ~ '/' ~ photo.filename) }}" target="_blank" rel="noopener" aria-label="Otwórz zdjęcie {{ loop.index }}"><img loading="lazy" src="{{ url_for('static', filename='uploads/clients/' ~ job.client_id ~ '/' ~ photo.filename) }}" alt="Zdjęcie z wizyty {{ loop.index }}"></a>{% endfor %}</div>{% endif %}
+      <p class="hint gallery-hint">Zdjęcia zapiszą się też w galerii klienta.</p>
+    </section>
+    <section class="card" id="comments" aria-labelledby="comments-title">
+      <div class="section-heading"><div class="heading-with-icon"><span class="section-icon">{{ icon('comment') }}</span><h2 id="comments-title">Komentarze i uwagi</h2></div></div>
+      {% if job.notes %}<details class="existing-notes" open><summary>Dotychczasowe uwagi</summary><div class="notes-text">{{ job.notes }}</div></details>{% else %}<p class="hint">Dodaj informację o urządzeniu lub przebiegu wizyty.</p>{% endif %}
+      <form method="post" action="{{ mobile_url }}" class="save-form">
+        <input type="hidden" name="mobile_token" value="{{ mobile_token }}"><input type="hidden" name="action" value="note">
+        <label for="comment">Nowy komentarz</label><textarea id="comment" name="comment" rows="3" maxlength="4000" placeholder="Co warto zapamiętać po tej wizycie?" required>{{ form_data.get('comment', '') }}</textarea>
+        <button type="submit" class="button primary full-width">Dodaj komentarz</button>
+      </form>
+    </section>
+    <section class="card" id="plan" aria-labelledby="plan-title">
+      <div class="section-heading"><div class="heading-with-icon"><span class="section-icon">{{ icon('calendar') }}</span><h2 id="plan-title">Kolejny serwis</h2></div></div>
+      <p class="hint">Zaplanuj następną wizytę dla tego urządzenia.</p>
+      <form method="post" action="{{ mobile_url }}" class="save-form" id="plan-form" data-base-date="{{ plan_base_date }}">
+        <input type="hidden" name="mobile_token" value="{{ mobile_token }}"><input type="hidden" name="action" value="plan">
+        <label for="service-type">Zakres kolejnego serwisu</label><select id="service-type" name="service_type">
+          <option value="" data-interval="{{ default_interval }}">Taki jak bieżący</option>
+          {% for option in service_options %}<option value="{{ option.id }}" data-interval="{{ option.interval }}" {% if form_data.get('service_type', '') == option.id|string %}selected{% endif %}>{{ option.name }} · {{ '%.2f'|format(option.price)|replace('.', ',') }} zł</option>{% endfor %}
+        </select>
+        <div class="interval-row"><span class="hint">Sugeruj termin za:</span><div class="interval-buttons"><button type="button" class="interval-button {{ 'active' if default_interval == 6 else '' }}" data-months="6" aria-pressed="{{ 'true' if default_interval == 6 else 'false' }}">6 mies.</button><button type="button" class="interval-button {{ 'active' if default_interval == 12 else '' }}" data-months="12" aria-pressed="{{ 'true' if default_interval == 12 else 'false' }}">12 mies.</button></div></div>
+        <label for="next-date">Data następnej wizyty</label><input type="date" id="next-date" name="next_date" value="{{ form_data.get('next_date', default_next_date) }}" min="{{ plan_min_date }}" max="9999-12-31" required>
+        <label for="next-notes">Uwagi do nowego serwisu <span class="optional">opcjonalnie</span></label><textarea id="next-notes" name="next_notes" rows="2" maxlength="4000" placeholder="Np. zadzwonić dzień przed wizytą">{{ form_data.get('next_notes', '') }}</textarea>
+        <button type="submit" class="button primary full-width">{{ icon('calendar') }}Zaplanuj serwis</button>
+        <p class="hint plan-hint">Termin pojawi się na liście zleceń serwisowych.</p>
+      </form>
+    </section>
+    <footer><a href="{{ full_url }}">Otwórz pełny podgląd zlecenia <span aria-hidden="true">↗</span></a><span>FlashServis · widok mobilny · wizyta #{{ job.id }}</span></footer>
+  </main>
+</div>
+<script src="{{ url_for('static', filename='flashservis_mobile/mobile_service.js') }}"></script>
+<script src="{{ url_for('static', filename='js/select-theme.js') }}?v=20261101-1" defer></script>
+</body>
+</html>

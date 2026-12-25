@@ -1,0 +1,65 @@
+/* Shared screen table headers, matching druk_kp. Print layouts retain their rules. */
+@media screen {
+  body table thead > tr > th,
+  body table thead > tr > td {
+    background: linear-gradient(0deg, #2a86b1, #48a8d3) !important;
+    color: #fff !important;
+    border-color: #2e8fb8 !important;
+    box-shadow: none !important;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.4;
+    padding: 0.78rem 0.55rem;
+  }
+  body table thead a {
+    color: inherit !important;
+  }
+}
+.fs-page-heading {
+  background: var(--accent);
+  color: #fff;
+  border: 1px solid #4832b8;
+  border-radius: 16px;
+  padding: 18px 22px;
+  margin-bottom: 18px;
+  font-size: 18px;
+  font-weight: 700;
+  box-shadow: 0 8px 22px rgba(40, 25, 135, 0.12);
+}
+.fs-page-heading > div {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.fs-page-heading .btn {
+  background: #fff;
+  color: #30216d;
+  border: 1px solid #fff;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-weight: 600;
+}
+.fs-page-heading .btn:hover {
+  background: #eee9ff;
+  border-color: #eee9ff;
+}
+.tabs.fs-set-tabs a {
+  border-radius: 11px;
+  color: #51466d;
+  background: #f5f2fc;
+  border-color: #ded7ee;
+}
+.tabs.fs-set-tabs a.active,
+.tabs.fs-set-tabs a.new {
+  background: #4930b5;
+  color: #fff;
+  border-color: #4930b5;
+}
+.tabs.fs-set-tabs a.new {
+  background: #fff;
+  color: #4930b5;
+}
+.tabs.fs-set-tabs a:hover {
+  border-color: #7863ca;
+}

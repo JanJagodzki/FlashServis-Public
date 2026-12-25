@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}Dodaj Klienta{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/add_client.css') }}?v=1">
+
+<div class="add-client-page">
+
+  <h4 class="fs-page-heading">Dodaj klienta</h4>
+
+  <form method="POST">
+
+    <table
+      class="form-table"
+      data-look="bordered-field"
+    >
+
+      <tr>
+        <td>Status</td>
+        <td>
+          <select name="status">
+            <option value="Aktywny">Aktywny</option>
+            <option value="Nieaktywny">Nieaktywny</option>
+          </select>
+        </td>
+      </tr>
+
+      <tr>
+        <td>Nazwa</td>
+        <td>
+          <input
+            type="text"
+            name="name"
+            required
+          >
+        </td>
+      </tr>
+
+      <tr>
+        <td>Województwo</td>
+        <td>
+          <select
+            name="voivodeship"
+            id="voivodeship"
+          >
+            <option value="">---</option>
+
+            {% for voiv in dynamic_voivodeships %}
+              <option value="{{ voiv }}">
+                {{ voiv }}
+              </option>
+            {% endfor %}
+          </select>
+        </td>
+      </tr>
+
+      <tr>
+        <td>Powiat</td>
+        <td>
+          <select
+            name="county"
+            id="county"
+          >
+            <option value="">---</option>
+
+            {% for cnt in dynamic_counties %}
+              <option value="{{ cnt }}">
+                {{ cnt }}
+              </option>
+            {% endfor %}
+          </select>
+        </td>
+      </tr>
+
+      <tr>
+        <td>Miejscowość</td>
+        <td>
+          <select
+            name="city"
+            id="city"
+            disabled
+          >
+            <option value="">
+              -- wybierz --
+            </option>
+          </select>
+        </td>
+      </tr>
+
+      <tr>
+        <td>Kod pocztowy</td>
+
+        <td>
+          <input
+            type="text"
+            name="postal_code"
+            id="postal_code"
+
+            placeholder="__-___"
+
+            inputmode="numeric"
+            autocomplete="postal-code"
+
+            maxlength="6"
+
+            pattern="\d{2}-\d{3}"
+
+            title="Kod pocztowy w formacie 00-000"
+          >
+        </td>
+      </tr>
+
+      <tr>
+        <td>Ulica</td>
+        <td>
+          <input
+            type="text"
+            name="address"
+          >
+        </td>
+      </tr>
+
+      <tr>
+        <td>Telefon 1</td>
+        <td>
+          <input
+            type="text"
+            name="phone"
+          >
+        </td>
+      </tr>
+
+      <tr>
+        <td>Telefon 2</td>
+        <td>
+          <input
+            type="text"
+            name="phone2"
+          >
+        </td>
+      </tr>
+
+      <tr>
+        <td>Telefon 3</td>
+        <td>
+          <input
+            type="text"
+            name="phone3"
+          >
+        </td>
+      </tr>
+
+      <tr>
+        <td>Adres e-mail</td>
+        <td>
+          <input
+            type="email"
+            name="email"
+          >
+        </td>
+      </tr>
+
+      <tr>
+        <td>Data ostatniego zakupu</td>
+        <td>
+          <input
+            type="date"
+            name="last_service"
+            data-date-caption="Data ostatniego zakupu"
+          >
+        </td>
+      </tr>
+
+      <tr>
+        <td>Uwagi</td>
+        <td>
+          <textarea
+            name="description"
+            rows="3"
+          ></textarea>
+        </td>
+      </tr>
+
+    </table>
+
+    <div class="text-center mt-3">
+
+      <button
+        type="submit"
+        class="btn btn-primary"
+      >
+        Zapisz klienta
+      </button>
+
+      <a
+        href="{{ url_for('client.service_jobs') }}"
+        class="btn btn-secondary"
+      >
+        Anuluj
+      </a>
+
+    </div>
+
+  </form>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/client-postal.js') }}?v=20261114-1" defer></script>
+
+{% endblock %}

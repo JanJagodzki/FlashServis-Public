@@ -1,0 +1,21 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='css/location-map.css') }}?v=20261101-ui2">
+<dialog id="fs-location-dialog" aria-labelledby="fs-location-title">
+  <header class="fs-map-header">
+    <div><h2 id="fs-location-title">Mapa klienta</h2></div>
+    <div class="fs-map-actions">
+      <button type="button" id="fs-map-expand" aria-pressed="false">Powiększ mapę</button>
+      <button type="button" id="fs-map-close" aria-label="Zamknij mapę">✕</button>
+    </div>
+  </header>
+  <div class="fs-map-toolbar">
+    <button type="button" id="fs-map-upcoming">Serwisy w pobliżu</button>
+    <button type="button" id="fs-map-geocode" hidden>Wyszukaj klienta po adresie</button>
+    <button type="button" id="fs-map-fit">Pokaż wszystkie pinezki</button>
+  </div>
+  <p id="fs-map-status" role="status" aria-live="polite"></p>
+  <div class="fs-map-layout">
+    <div id="fs-location-map" aria-label="Mapa lokalizacji klientów"></div>
+    <aside id="fs-map-list" aria-label="Klienci i terminy serwisów"></aside>
+  </div>
+</dialog>
+<script src="{{ url_for('static', filename='js/location-map.js') }}?v=20261101-ui2" defer></script>

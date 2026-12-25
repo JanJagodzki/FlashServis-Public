@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Przypisz sprzęt{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/assign_equipment/styles.css') }}?v=1">
+
+<div class="container mt-3">
+  <div class="client-box pr-2">
+    <div class="section-title">Dane klienta</div>
+    <table class="info-table">
+      <tr><td class="label">Status</td><td>Aktywny</td></tr>
+      <tr><td class="label">Data dodania</td><td>{{ client.last_service or 'Brak' }}</td></tr>
+      <tr><td class="label">Nazwa</td><td>{{ client.name }}</td></tr>
+      <tr><td class="label">Województwo</td><td>{{ client.voivodeship }}</td></tr>
+      <tr><td class="label">Powiat</td><td>{{ client.county }}</td></tr>
+      <tr><td class="label">Miejscowość</td><td>{{ client.city }}</td></tr>
+      <tr><td class="label">Kod pocztowy</td><td>{{ client.postal_code }}</td></tr>
+      <tr><td class="label">Ulica</td><td>{{ client.address }}</td></tr>
+      <tr><td class="label">Telefon 1</td><td>{{ client.phone }}</td></tr>
+      <tr><td class="label">Telefon 2</td><td>{{ client.phone2 }}</td></tr>
+      <tr><td class="label">Telefon 3</td><td>{{ client.phone3 }}</td></tr>
+      <tr><td class="label">Adres e-mail</td><td>{{ client.email }}</td></tr>
+      <tr><td class="label">Uwagi</td><td>{{ client.description }}</td></tr>
+    </table>
+  </div>
+
+  <div class="equipment-box pl-2">
+    <div class="section-title">
+      Urządzenia klienta
+      <span data-look="float-right">
+        <button data-action="openAddModal" class="btn btn-primary btn-small">dodaj</button>
+      </span>
+    </div>
+
+    <table class="equipment-table">
+      <thead>
+        <tr>
+          <th>Lp</th>
+          <th>Nazwa</th>
+          <th>Data zakupu</th>
+          <th>Ser.</th>
+          <th>His.</th>
+          <th>Edytuj</th>
+          <th>Usuń</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for eq in client.equipment %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ eq.name }}</td>
+          <td>-</td>
+          <td><a href="#" class="btn btn-success btn-sm">▶</a></td>
+          <td>
+            <button type="button"
+                    class="btn btn-secondary btn-sm btn-history"
+                    data-eqid="{{ eq.id }}"
+                    data-eqname="{{ eq.name|e }}">
+              📜
+            </button>
+          </td>
+
+          <td>
+            <button class="btn btn-info btn-sm" data-action="openEditModal" data-argument="{{ eq.id }}">🔍</button>
+          </td>
+          <td>
+            <form method="POST"
+                  action="{{ url_for('client.delete_equipment', equipment_id=eq.id) }}"
+                  data-confirm-submit="Usunąć to urządzenie wraz z jego schematami i wpisami serwisowymi?">
+              <button class="btn btn-danger btn-sm">🗑</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7">Brak przypisanego sprzętu.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+{% include 'assign_equipment/dialogs.html' %}
+
+<script src="{{ url_for('static', filename='js/pages/assign_equipment/history.js') }}?v=1"></script>
+<script src="{{ url_for('static', filename='js/pages/assign_equipment/templates.js') }}?v=1"></script>
+<script src="{{ url_for('static', filename='js/pages/assign_equipment/form.js') }}?v=1"></script>
+<script src="{{ url_for('static', filename='js/pages/assign_equipment/edit.js') }}?v=1"></script>
+
+{% endblock %}
+
+{% block scripts %}
+
+{% endblock %}

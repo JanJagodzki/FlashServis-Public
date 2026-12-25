@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Galeria, {{ client.name }}{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/client_gallery.css') }}?v=1">
+
+<div class="container mt-4 gallery-page">
+  <div class="gallery-head">
+    <h3 class="mb-0">📸 Galeria, {{ client.name }}</h3>
+    <a href="{{ url_for('client.real_clients') }}" class="btn btn-secondary">Powrót</a>
+  </div>
+
+  <form method="POST"
+        action="{{ url_for('client.upload_client_photo', client_id=client.id) }}"
+        enctype="multipart/form-data"
+        class="gallery-upload">
+    <label for="gallery-file" class="font-weight-bold">Dodaj nowe zdjęcie</label>
+    <input id="gallery-file" type="file" name="file" accept="image/*" class="form-control mb-2" required>
+    <button class="btn btn-success btn-block">📷 Dodaj zdjęcie</button>
+  </form>
+
+  <div class="gallery-grid">
+    {% for p in photos %}
+      <article class="gallery-item">
+        <a class="gallery-image-link"
+           href="{{ url_for('client.client_photo_file', photo_id=p.id) }}"
+           target="_blank" rel="noopener">
+          <img src="{{ url_for('client.client_photo_file', photo_id=p.id) }}"
+               alt="Zdjęcie klienta {{ client.name }}"
+               loading="lazy">
+        </a>
+
+        <div class="gallery-item-footer">
+          <span class="gallery-date">
+            {{ p.uploaded_at.strftime('%d.%m.%Y %H:%M') if p.uploaded_at else '' }}
+          </span>
+          <form method="POST"
+                action="{{ url_for('client.delete_client_photo', client_id=client.id, photo_id=p.id) }}"
+                data-confirm-submit="Usunąć to zdjęcie?">
+            <button class="btn btn-danger btn-sm">Usuń</button>
+          </form>
+        </div>
+      </article>
+    {% else %}
+      <div class="alert alert-light border">Brak zdjęć.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

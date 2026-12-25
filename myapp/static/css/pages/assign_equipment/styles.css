@@ -1,0 +1,195 @@
+
+.info-table td {
+  padding: 4px 8px;
+  vertical-align: top;
+}
+.info-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.info-table td.label {
+  background: #f5f5f5;
+  font-weight: bold;
+  width: 160px;
+}
+.section-title {
+  background: #ffe87c;
+  border: 1px solid #e1c542;
+  padding: 6px;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 8px;
+}
+.client-box,
+.equipment-box {
+  width: 49%;
+  display: inline-block;
+  vertical-align: top;
+}
+.equipment-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.equipment-table th {
+  background: #0077aa;
+  color: #fff;
+  padding: 6px;
+  border: 1px solid #ccc;
+}
+.equipment-table td {
+  padding: 4px;
+  border: 1px solid #ccc;
+  text-align: center;
+}
+.btn-small {
+  font-size: 13px;
+  padding: 2px 6px;
+}
+
+.schemat-head th {
+  background: #c5d5f7;
+  font-weight: bold;
+  text-align: center;
+  padding: 4px;
+  border: 1px solid #ccc;
+}
+fieldset {
+  margin-bottom: 12px;
+}
+.plan-col {
+  display: table-cell;
+}
+.hide-plan .plan-col {
+  display: none;
+}
+
+#newProductModal.equipment-editor-modal {
+  position: fixed;
+  inset: 12px;
+  width: auto;
+  height: calc(100dvh - 24px);
+  max-height: calc(100dvh - 24px);
+  background: #fff;
+  border: 2px solid #0077aa;
+  border-radius: 12px;
+  z-index: 1050;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  flex-direction: column;
+}
+
+.equipment-editor-header {
+  flex: 0 0 auto;
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 14px 10px 18px;
+  background: #3399cc;
+  color: #fff;
+}
+
+.equipment-editor-header strong {
+  font-size: 20px;
+}
+
+.equipment-editor-close {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 3px solid #fff;
+  border-radius: 10px;
+  background: #dc3545;
+  color: #fff;
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(150, 0, 0, 0.35);
+}
+
+.equipment-editor-close:hover {
+  background: #b91c2c;
+  transform: scale(1.04);
+}
+
+#newEquipmentForm.equipment-editor-form {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.equipment-editor-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  padding: 16px 18px 28px;
+  background: #fff;
+}
+
+.equipment-editor-scroll #schematyContainer fieldset {
+  min-width: 0;
+}
+
+.equipment-editor-scroll #schematyContainer .table {
+  min-width: 700px;
+}
+
+.equipment-editor-actions {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-top: 2px solid #d9e4eb;
+  background: #f7fafc;
+  box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.1);
+  z-index: 2;
+}
+
+.equipment-editor-actions .btn {
+  min-width: 130px;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  #newProductModal.equipment-editor-modal {
+    inset: 0;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .equipment-editor-scroll {
+    padding: 12px 10px 22px;
+  }
+
+  .equipment-editor-scroll > table {
+    min-width: 620px;
+  }
+
+  .equipment-editor-actions {
+    padding: 10px;
+  }
+
+  .equipment-editor-actions .btn {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}

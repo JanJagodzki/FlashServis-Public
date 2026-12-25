@@ -1,0 +1,57 @@
+    <section class="sms-panel">
+      <div class="sms-panel-title">
+        <span>💬</span>
+        <span>Wyślij SMS do klientów</span>
+      </div>
+
+      <div class="sms-form">
+        <div class="sms-field">
+          <label for="sms-recipient">Wyślij SMS do</label>
+          <select id="sms-recipient" class="form-select">
+            <option value="all">Wszyscy klienci w tym zestawie</option>
+            {% for j, c in rows %}
+              {% if c.phone %}
+                <option
+                  value="{{ c.phone|replace(' ', '') }}"
+                  data-client-name="{{ c.name or '' }}"
+                  data-job-id="{{ j.id }}"
+                >
+                  {{ c.name or 'Klient bez nazwy' }}, {{ c.phone }}
+                </option>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="sms-field">
+          <label for="sms-message">Treść wiadomości</label>
+          <textarea
+            id="sms-message"
+            class="form-control sms-message"
+            maxlength="480"
+            placeholder="Wpisz treść wiadomości SMS…"
+          ></textarea>
+        </div>
+
+        <div class="sms-footer">
+          <span class="sms-counter">
+            <strong id="sms-char-count">0</strong>/480 znaków
+          </span>
+
+          <button
+            type="button"
+            id="btn-send-sms"
+            class="btn btn-primary sms-send-btn"
+          >
+            📤 Wyślij SMS
+          </button>
+        </div>
+
+        <div class="sms-placeholder-note">
+          <span>ℹ️</span>
+          <span>
+            Wysyłka SMS nie jest jeszcze podłączona.
+          </span>
+        </div>
+      </div>
+    </section>

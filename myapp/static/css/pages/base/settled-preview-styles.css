@@ -1,0 +1,103 @@
+#serviceJobModal .btn-close,
+#serviceJobModal .close[data-dismiss='modal'],
+#serviceJobModal .service-preview-global-close {
+  position: fixed !important;
+  top: 14px !important;
+  right: 18px !important;
+  z-index: 2147482990 !important;
+  width: 56px !important;
+  height: 56px !important;
+  min-width: 56px !important;
+  min-height: 56px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 3px solid #fff !important;
+  border-radius: 999px !important;
+  background: #dc2626 !important;
+  background-image: none !important;
+  color: #fff !important;
+  opacity: 1 !important;
+  box-shadow: 0 7px 22px rgba(127, 29, 29, 0.38) !important;
+  cursor: pointer !important;
+  font-size: 0 !important;
+  line-height: 1 !important;
+  text-indent: 0 !important;
+  overflow: visible !important;
+}
+
+#serviceJobModal .btn-close::before,
+#serviceJobModal .close[data-dismiss='modal']::before,
+#serviceJobModal .service-preview-global-close::before {
+  content: '×' !important;
+  display: block !important;
+  color: #fff !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 43px !important;
+  font-weight: 400 !important;
+  line-height: 46px !important;
+  transform: translateY(-2px);
+}
+
+#serviceJobModal .btn-close:hover,
+#serviceJobModal .close[data-dismiss='modal']:hover,
+#serviceJobModal .service-preview-global-close:hover {
+  background: #b91c1c !important;
+  transform: scale(1.06) !important;
+}
+
+#serviceJobModal .btn-close:focus,
+#serviceJobModal .close[data-dismiss='modal']:focus,
+#serviceJobModal .service-preview-global-close:focus {
+  outline: none !important;
+  box-shadow:
+    0 0 0 5px rgba(220, 38, 38, 0.24),
+    0 7px 22px rgba(127, 29, 29, 0.38) !important;
+}
+
+.service-settled-wrap {
+  margin-top: 0.25rem !important;
+  margin-bottom: 1rem !important;
+  padding: 0.7rem 0.85rem 0.7rem 3.3rem !important;
+  border: 1px solid #b7dfc8;
+  border-radius: 12px;
+  background: #eefaf3;
+}
+
+.service-settled-wrap .form-check-input {
+  margin-left: -2.65rem !important;
+}
+
+.service-settled-wrap .form-check-label {
+  color: #17663b;
+  font-weight: 800;
+}
+
+.service-settled-status {
+  display: none !important;
+}
+
+.service-settled-status.is-success {
+  color: #16824b;
+}
+.service-settled-status.is-error {
+  color: #b42318;
+}
+.service-settled-status.is-saving {
+  color: #8a5a00;
+}
+
+@media (max-width: 576px) {
+  #serviceJobModal .btn-close,
+  #serviceJobModal .close[data-dismiss='modal'],
+  #serviceJobModal .service-preview-global-close {
+    top: 9px !important;
+    right: 9px !important;
+    width: 50px !important;
+    height: 50px !important;
+    min-width: 50px !important;
+    min-height: 50px !important;
+  }
+}

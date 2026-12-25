@@ -1,0 +1,324 @@
+/* The artwork and marker positions share a 660 × 660 coordinate system. */
+.preview {
+  width: 100%;
+  aspect-ratio: 1;
+  position: relative;
+  container-type: inline-size;
+  user-select: none;
+}
+.city {
+  position: absolute;
+  inset: -10.606% auto auto -45.455%;
+  width: 221.212%;
+  height: 121.212%;
+  background: center / 100% 100% no-repeat url(city-map.svg);
+  mask-image: linear-gradient(90deg, transparent 13%, #000 31%, #000 77%, transparent);
+  pointer-events: none;
+}
+.route {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--accent);
+  pointer-events: none;
+}
+.track-edge {
+  stroke-width: 10;
+  stroke: var(--paper);
+}
+.track-line {
+  stroke-width: 5.5;
+  stroke: currentColor;
+  opacity: 0.4;
+}
+.track-done {
+  stroke-width: 5.5;
+  stroke: currentColor;
+}
+.stop {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: max(44px, 7cqw);
+  height: max(44px, 7cqw);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  font-size: max(12px, 2.35cqw);
+  font-variant-numeric: tabular-nums;
+}
+.stop:nth-child(1) {
+  left: 31.334%;
+  top: 17.865%;
+}
+.stop:nth-child(2) {
+  left: 11.76%;
+  top: 49.643%;
+}
+.stop:nth-child(3) {
+  left: 40.96%;
+  top: 72.32%;
+}
+.number,
+.hour {
+  background: var(--paper);
+  box-shadow:
+    0 3px 9px rgb(22 25 37 / 9%),
+    0 1px 3px rgb(22 25 37 / 8%);
+}
+.number {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: max(29px, 5.55cqw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: var(--accent);
+  font-weight: 700;
+  box-shadow:
+    0 2px 7px rgb(22 25 37 / 13%),
+    inset 0 0 0 2.5px currentColor;
+  transition:
+    transform 0.4s var(--spring),
+    color 0.25s,
+    background 0.25s,
+    box-shadow 0.25s;
+}
+.hour {
+  position: absolute;
+  right: calc(50% + max(21px, 4.2cqw));
+  padding: 0.37em 0.77em;
+  border-radius: 0.62em;
+  font-weight: 620;
+  font-size: 0.96em;
+  line-height: 1.5;
+  transition:
+    transform 0.38s var(--spring),
+    color 0.22s;
+}
+.stop:nth-child(2) .hour {
+  right: auto;
+  left: calc(50% + max(21px, 4.2cqw));
+}
+.stop[aria-pressed='true'] .number {
+  background: var(--accent);
+  color: white;
+  transform: scale(1.13);
+  box-shadow:
+    0 0 0 0.45em rgb(85 65 219 / 14%),
+    inset 0 0 0 2.5px white,
+    0 4px 12px rgb(22 25 37 / 15%);
+}
+.stop[aria-pressed='true'] .hour,
+.stop:hover .hour {
+  color: var(--accent);
+  transform: translateY(-2px);
+}
+.stop[aria-pressed='false']:hover .number {
+  transform: scale(1.11);
+}
+
+/* The phone scales with the map. All controls are live HTML. */
+.phone {
+  --unit: 0.151515cqw;
+  width: 41.5%;
+  aspect-ratio: 274/542;
+  position: absolute;
+  left: 51.8%;
+  top: 9%;
+  font-size: calc(16 * var(--unit));
+  padding: 0.59em;
+  border-radius: 2.96em;
+  background: var(--ink);
+  transform: rotate(4deg);
+  box-shadow:
+    0 3.2em 3.6em -1.7em rgb(22 25 37 / 32%),
+    0 1.1em 1.55em -0.6em rgb(22 25 37 / 20%),
+    inset 0 0 0 1px rgb(22 25 37 / 42%),
+    inset 0 0 0 0.17em rgb(255 255 255 / 29%),
+    inset 0 0 0 0.26em rgb(22 25 37 / 75%);
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+.phone::before,
+.phone::after {
+  content: '';
+  position: absolute;
+  top: 28%;
+  width: 0.18em;
+  border-radius: 1em;
+  background: var(--ink);
+}
+.phone::before {
+  left: -0.13em;
+  height: 2.3em;
+  box-shadow: 0 2.95em var(--ink);
+}
+.phone::after {
+  right: -0.13em;
+  height: 3.8em;
+}
+.screen {
+  height: 100%;
+  background: var(--paper);
+  border-radius: 2.4em;
+  overflow: hidden;
+  padding: 0 1.15em;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.screen::after {
+  content: '';
+  margin: 1.08em auto 0.49em;
+  height: 0.23em;
+  width: 41%;
+  border-radius: 1em;
+  background: var(--ink);
+}
+.status {
+  padding: 0.95em 0.76em 0.45em;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72em;
+  font-weight: 700;
+}
+.status svg {
+  width: 4.25em;
+  height: 1.1em;
+}
+.status::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0.76em;
+  transform: translateX(-50%);
+  width: 5.6em;
+  height: 1.68em;
+  border-radius: 2em;
+  background: var(--ink);
+}
+.app-bar {
+  justify-content: space-between;
+  padding-block: 0.96em 0.9em;
+  border-bottom: 1px solid var(--line);
+}
+.app-logo {
+  gap: 0.38em;
+  font-size: 0.99em;
+  font-weight: 715;
+  letter-spacing: -0.05em;
+}
+.app-logo .icon {
+  width: 1.33em;
+  height: 1.33em;
+  border-radius: 0.33em;
+}
+.counter {
+  font-size: 0.77em;
+  font-weight: 560;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.sheets {
+  flex: 1;
+  min-height: 0;
+  padding-top: 1.08em;
+}
+.slot {
+  display: inline-flex;
+  background: var(--soft);
+  color: var(--accent);
+  padding: 0.36em 0.68em;
+  border-radius: 0.57em;
+  gap: 0.4em;
+  font-weight: 650;
+  font-size: 0.85em;
+}
+.sheet h2 {
+  font-size: 1.61em;
+  margin-block: 0.45em 0.39em;
+  line-height: 1.09;
+  font-weight: 670;
+  max-width: 7.4em;
+  min-height: 2.18em;
+  text-wrap: balance;
+}
+.address {
+  gap: 0.37em;
+  color: var(--text);
+  font-size: 0.817em;
+  font-weight: 480;
+}
+.work-title {
+  margin-top: 1.85em;
+  font-size: 0.86em;
+  font-weight: 650;
+  justify-content: space-between;
+}
+.count {
+  font-size: 0.88em;
+  color: var(--text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.meter {
+  height: 0.26em;
+  margin: 0.57em 0 0.63em;
+  border-radius: 2em;
+  background: var(--fog);
+  overflow: hidden;
+}
+.meter div {
+  width: 33.333%;
+  height: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+  transition: width 0.48s var(--spring);
+}
+.task {
+  position: relative;
+  gap: 0.7em;
+  min-height: 2.88em;
+  font-size: 0.845em;
+  font-weight: 480;
+}
+.task span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 1.43em;
+  aspect-ratio: 1;
+  box-shadow: inset 0 0 0 1.5px rgb(22 25 37 / 21%);
+  transition: background 0.2s;
+}
+.task .icon {
+  width: 1em;
+  color: white;
+  stroke-width: 2.7;
+  transform: scale(0);
+  transition: transform 0.24s var(--spring);
+}
+.task input:checked + span {
+  background: var(--accent);
+  box-shadow: none;
+}
+.task input:checked + span .icon {
+  transform: scale(1);
+}
+.task:hover span,
+.task input:focus-visible + span {
+  outline: 0.22em solid rgb(85 65 219 / 15%);
+}
+.task input:focus-visible + span {
+  outline-color: var(--ink);
+}
+.next {
+  padding: 0 0.6em;
+  white-space: nowrap;
+  min-height: 3.1em;
+  border-radius: 0.75em;
+  font-size: 0.86em;
+  gap: 0.7em;
+}

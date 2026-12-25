@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}Klienci{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/real_clients.css') }}?v=3">
+<div class="fs-page-heading">
+    <h1>Klienci</h1>
+    <span class="client-total">{{ pagination.total }} na liście</span>
+  </div>
+
+  <div class="card my-3 shadow-sm filters-card">
+    <div class="card-body">
+      <form method="get" class="row g-3 align-items-end" id="client-filters">
+        <div class="col-md-4"><label class="form-label" for="q_name">Klient</label><input id="q_name" name="q_name" value="{{ filters.q_name }}" class="form-control" placeholder="Imię, nazwisko, firma lub kod pocztowy"></div>
+        <div class="col-md-2"><label class="form-label" for="client-status">Status</label><select id="client-status" name="status" class="form-select"><option value="">Wszystkie</option>{% for value in statuses if value != 'Wszyscy' %}<option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>
+        <div class="col-md-3"><label class="form-label" for="client-city">Miasto</label><input id="client-city" name="city" class="form-control" value="{{ filters.city }}" placeholder="Wpisz miejscowość"></div>
+        <div class="col-md-3"><label class="form-label" for="client-sort">Sortuj według</label><select id="client-sort" name="sort" class="form-select">
+        {% for value, label in [('added_newest','Nowo dodani, potem alfabetycznie'),('purchase_newest','Data zakupu: od najnowszych'),('purchase_oldest','Data zakupu: od najstarszych'),('first_newest','Pierwszy serwis: od najnowszych'),('first_oldest','Pierwszy serwis: od najstarszych'),('city_asc','Miasto: od A do Z'),('city_desc','Miasto: od Z do A'),('name','Nazwa: od A do Z')] %}<option value="{{ value }}" {% if filters.sort == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select></div>
+        <div class="col-md-3"><label class="form-label" for="client-region">Województwo</label><select id="client-region" name="voivodeship" class="form-select" data-submit-filter="county"><option value="">Wszystkie</option>{% for v in voivodeships %}<option value="{{ v }}" {% if filters.voivodeship == v %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+        <div class="col-md-3"><label class="form-label" for="client-county">Powiat</label><select id="client-county" name="county" class="form-select"><option value="">Wszystkie</option>{% for c in counties %}<option value="{{ c }}" {% if filters.county == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+        <div class="col-md-3"><label class="form-label" for="first-from">Pierwszy serwis od</label><input type="date" id="first-from" name="first_from" class="form-control" value="{{ filters.first_from }}"></div>
+        <div class="col-md-3"><label class="form-label" for="first-to">Pierwszy serwis do</label><input type="date" id="first-to" name="first_to" class="form-control" value="{{ filters.first_to }}"></div>
+        <div class="col-12 d-flex justify-content-end" data-look="gap-10px"><a href="{{ url_for('client.real_clients') }}" class="btn btn-outline-secondary">Wyczyść</a><button type="submit" class="btn btn-primary px-4">Szukaj</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TABELA -->
+  <div class="full-bleed px-0">
+
+    {% set last = pagination.pages %}
+{% set first_block = 10 %}
+{% set end = first_block if last > first_block else last %}
+
+<ul class="pagination pagination-sm justify-content-end mb-0">
+
+  {# PREV #}
+  {% if pagination.has_prev %}
+    <li class="page-item">
+      <a class="page-link" href="{{ url_for('client.real_clients', page=pagination.prev_num, **filters) }}">«</a>
+    </li>
+  {% else %}
+    <li class="page-item disabled"><span class="page-link">«</span></li>
+  {% endif %}
+
+  {# 1..10 (albo mniej jeśli stron jest mniej) #}
+  {% for p in range(1, end + 1) %}
+    {% if p == pagination.page %}
+      <li class="page-item active"><span class="page-link">{{ p }}</span></li>
+    {% else %}
+      <li class="page-item">
+        <a class="page-link" href="{{ url_for('client.real_clients', page=p, **filters) }}">{{ p }}</a>
+      </li>
+    {% endif %}
+  {% endfor %}
+
+  {# ... + ostatnia strona #}
+  {% if last > first_block %}
+    <li class="page-item disabled"><span class="page-link">…</span></li>
+
+    {% if pagination.page == last %}
+      <li class="page-item active"><span class="page-link">{{ last }}</span></li>
+    {% else %}
+      <li class="page-item">
+        <a class="page-link" href="{{ url_for('client.real_clients', page=last, **filters) }}">{{ last }}</a>
+      </li>
+    {% endif %}
+  {% endif %}
+
+  {# NEXT #}
+  {% if pagination.has_next %}
+    <li class="page-item">
+      <a class="page-link" href="{{ url_for('client.real_clients', page=pagination.next_num, **filters) }}">»</a>
+    </li>
+  {% else %}
+    <li class="page-item disabled"><span class="page-link">»</span></li>
+  {% endif %}
+
+</ul>
+    <div class="table-responsive clients-table">
+    <table class="table w-100 table-striped table-bordered align-middle text-center" data-look="font-size-15px">
+      <thead data-look="background-1e1097">
+        <tr data-look="color-fff">
+          <th>Lp</th>
+          <th>Status</th>
+          <th>Imię i nazwisko / nazwa</th>
+          <th>Data dodania</th>
+          <th title="Najwcześniejsza data w historii serwisów klienta">Data zakupu</th>
+          <th>Telefon</th>
+          <th>Adres</th>
+          <th>Miasto</th>
+          <th>Województwo / Powiat</th>
+          <th>Sprzęt</th>
+          <th>Podgląd</th>
+          <th>Sprzęt</th>
+          <th>Usuń</th>
+          <th>galeria</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for client in pagination.items %}
+        <tr data-client-id="{{ client.id }}">
+          <td>{{ loop.index + ((pagination.page-1)*pagination.per_page) }}.</td>
+
+          <!-- Status z kropką -->
+          <td>
+            {% if client.status == 'Aktywny' %}
+              <span data-look="color-green">●</span>
+            {% else %}
+              <span data-look="color-red">●</span>
+            {% endif %}
+          </td>
+
+          <td>{{ client.name }}</td>
+          <td class="text-nowrap">{{ client.created_at.astimezone(display_timezone).strftime('%d.%m.%Y %H:%M') if client.created_at else 'brak' }}</td>
+          <td class="text-nowrap">{% set purchase_date = first_equipment_dates.get(client.id) %}{{ purchase_date.strftime('%d.%m.%Y') if purchase_date else 'brak' }}</td>
+          <td>
+            {{ client.phone or '' }}
+            {% if client.phone2 %}<br>{{ client.phone2 }}{% endif %}
+            {% if client.phone3 %}<br>{{ client.phone3 }}{% endif %}
+          </td>
+          <td>{{ client.address or "brak" }}</td>
+          <td>{{ client.city or "brak" }}</td>
+          <td>{{ client.voivodeship or "brak" }}<br>{{ client.county or "" }}</td>
+          <td>{{ client.equipment|length }}</td>
+
+          <!-- Podgląd -->
+          <td>
+            <a href="{{ url_for('client.edit_client', client_id=client.id) }}"
+               class="btn btn-sm btn-info"><span class="sr-only">Podgląd klienta</span><span aria-hidden="true">🔍</span></a>
+          </td>
+
+          <!-- Sprzęt -->
+          <td>
+            <a href="{{ url_for('client.assign_equipment', client_id=client.id) }}"
+               class="btn btn-sm btn-success"><span class="sr-only">Sprzęt klienta</span><span aria-hidden="true">⚙️</span></a>
+          </td>
+
+          <!-- Usuń -->
+          <td>
+            <form method="post"
+                  action="{{ url_for('client.delete_client', client_id=client.id) }}"
+                  data-confirm-submit="Na pewno usunąć klienta?">
+              <button type="submit" class="btn btn-sm btn-danger"><span class="sr-only">Usuń klienta</span><span aria-hidden="true">🗑️</span></button>
+            </form>
+          </td>
+          <td>
+            <a href="{{ url_for('client.client_gallery', client_id=client.id) }}"
+              class="btn btn-sm btn-secondary"
+              title="Galeria klienta"
+              data-look="font-size-1-05rem">
+              <span class="sr-only">Galeria klienta</span><span aria-hidden="true">📷️</span>
+            </a>
+          </td>
+                  {% else %}
+        <tr>
+          <td colspan="14" class="text-center text-muted">Brak wyników</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    </div>
+  </div>
+
+  <!-- PAGINACJA -->
+  <nav aria-label="Paginacja">
+    <ul class="pagination justify-content-center">
+      {% if pagination.has_prev %}
+      <li class="page-item">
+        <a class="page-link" href="{{ url_for('client.real_clients', page=pagination.prev_num, **filters) }}">«</a>
+      </li>
+      {% else %}
+      <li class="page-item disabled"><span class="page-link">«</span></li>
+      {% endif %}
+
+      {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+        {% if p %}
+          {% if p == pagination.page %}
+            <li class="page-item active"><span class="page-link">{{ p }}</span></li>
+          {% else %}
+            <li class="page-item">
+              <a class="page-link" href="{{ url_for('client.real_clients', page=p, **filters) }}">{{ p }}</a>
+            </li>
+          {% endif %}
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">…</span></li>
+        {% endif %}
+      {% endfor %}
+
+      {% if pagination.has_next %}
+      <li class="page-item">
+        <a class="page-link" href="{{ url_for('client.real_clients', page=pagination.next_num, **filters) }}">»</a>
+      </li>
+      {% else %}
+      <li class="page-item disabled"><span class="page-link">»</span></li>
+      {% endif %}
+    </ul>
+  </nav>
+
+</div>
+{% endblock %}

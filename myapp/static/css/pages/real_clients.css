@@ -1,0 +1,126 @@
+.full-bleed {
+  width: 100vw;
+  margin-left: 50%;
+  transform: translateX(-50%);
+}
+.full-bleed .table-responsive {
+  overflow-x: auto;
+}
+.full-bleed .table {
+  width: 100%;
+}
+.px-0 {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+.pagination .page-link {
+  padding: 8px 12px;
+  font-size: 1rem;
+  border-radius: 10px;
+  line-height: 1;
+}
+.pagination .page-item {
+  margin: 0 3px;
+}
+/* FILTRY: karta + labelki */
+.filters-card {
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(200, 200, 200, 0.3);
+  border-radius: 18px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.filters-card .form-label {
+  color: rgba(30, 30, 30, 0.9);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+/* FILTRY: inputy i selecty */
+.filters-card .form-control,
+.filters-card .form-select {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(200, 200, 200, 0.5);
+  color: #1e293b;
+  border-radius: 14px;
+  padding: 0.65rem 0.85rem;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.12s ease;
+}
+
+.filters-card .form-control::placeholder {
+  color: rgba(100, 116, 139, 0.5);
+}
+
+/* ładna strzałka w select (zamiast systemowej) */
+.filters-card .form-select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 2.3rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath fill='%2364748b' d='M5.5 7.5l4.5 5 4.5-5z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.8rem center;
+  background-size: 16px 16px;
+}
+
+.filters-card .form-control:hover,
+.filters-card .form-select:hover {
+  border-color: rgba(118, 75, 162, 0.55);
+  transform: translateY(-1px);
+}
+
+.filters-card .form-control:focus,
+.filters-card .form-select:focus {
+  border-color: rgba(118, 75, 162, 0.9);
+  box-shadow: 0 0 0 0.22rem rgba(118, 75, 162, 0.18);
+}
+
+/* opcje w dropdownie (wspierane zależnie od przeglądarki) */
+.filters-card .form-select option {
+  background: #ffffff;
+  color: #1e293b;
+}
+
+#client-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px 16px;
+  margin: 0;
+}
+#client-filters > div {
+  width: auto;
+  max-width: none;
+  padding: 0;
+  min-width: 0;
+}
+#client-filters > div:last-child {
+  grid-column: 1/-1;
+}
+#client-filters .form-label {
+  display: block;
+  font-size: 13px;
+  line-height: 1.4;
+}
+#client-filters .form-control,
+#client-filters .form-select {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  font-size: 14px;
+  min-height: 46px;
+  height: auto;
+}
+@media (max-width: 900px) {
+  #client-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  #client-filters {
+    grid-template-columns: 1fr;
+  }
+}

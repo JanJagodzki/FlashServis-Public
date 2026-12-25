@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Płatności{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/payments/styles.css') }}?v=3">
+
+<div class="payments-screen">
+  <h1 class="fs-page-heading">Płatności</h1>
+  <div id="paymentsPager" class="payments-pager" aria-label="Paginacja płatności"></div>
+
+  <div class="payments-table-wrap">
+    <table class="payments-table" id="paymentsTable">
+      <thead>
+        <tr>
+          <th class="col-lp">Lp</th>
+          <th class="col-date">Data</th>
+          <th class="col-rec">Odbiorca</th>
+          <th class="col-amount">Kwota</th>
+          <th class="col-transfer">Przelew</th>
+          <th class="col-due">Termin</th>
+          <th class="col-settled">Rozl.</th>
+          <th class="col-kp">KP</th>
+          <th class="col-service">Serwis</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for row in rows %}
+          <tr
+            data-payment-row
+            data-job-id="{{ row.job.id }}"
+            class="{% if row.settled %}is-settled{% endif %}"
+          >
+            <td class="center-cell">{{ loop.index }}.</td>
+
+            <td class="date-cell">
+              {{ row.job.scheduled_date.strftime('%Y-%m-%d') if row.job.scheduled_date else row.completed_at.strftime('%Y-%m-%d') }}
+            </td>
+
+            <td class="recipient-cell" title="{{ row.client.name or '' }}">
+              <span class="recipient-name">{{ row.client.name or 'Klient bez nazwy' }}</span>{% if row.client.postal_code or row.client.city or row.client.address %}, {% endif %}
+              <span class="recipient-address">
+                {% if row.client.postal_code %}{{ row.client.postal_code }} {% endif %}{{ row.client.city or '' }}{% if row.client.address %}, {{ row.client.address }}{% endif %}
+              </span>
+            </td>
+
+            <td class="amount-cell">
+              {{ "%.2f"|format(row.amount)|replace('.', ',') }}
+            </td>
+
+            <td class="center-cell">
+              <label class="payment-status-label" title="Płatność przelewem">
+                <input
+                  type="checkbox"
+                  class="payment-transfer"
+                  {% if row.transfer %}checked{% endif %}
+                >
+                <span class="status-symbol transfer-symbol"></span>
+              </label>
+            </td>
+
+            <td class="center-cell">
+              <input
+                type="date"
+                class="payment-due-date"
+                value="{{ row.due_date.isoformat() if row.due_date else '' }}"
+                aria-label="Termin płatności"
+              >
+            </td>
+
+            <td class="center-cell">
+              <label class="payment-status-label" title="Płatność rozliczona">
+                <input
+                  type="checkbox"
+                  class="payment-settled"
+                  {% if row.settled %}checked{% endif %}
+                >
+                <span class="status-symbol settled-symbol"></span>
+              </label>
+            </td>
+
+            <td class="center-cell">
+              <button
+                type="button"
+                class="table-icon-button kp"
+                data-open-kp
+                data-job-id="{{ row.job.id }}"
+                title="Podgląd i edycja dokumentu KP"
+                aria-label="Podgląd KP"
+              >
+                <i class="fas fa-money-bill-wave"></i>
+              </button>
+            </td>
+
+            <td class="center-cell">
+              <button
+                type="button"
+                class="table-icon-button service"
+                data-open-service
+                data-job-id="{{ row.job.id }}"
+                title="Podgląd i edycja serwisu"
+                aria-label="Podgląd serwisu"
+              >
+                <i class="fas fa-id-card"></i>
+              </button>
+            </td>
+          </tr>
+        {% else %}
+          <tr data-empty-row>
+            <td colspan="9" class="empty-payments">
+              Nie ma jeszcze żadnych płatności.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div id="paymentPreviewModal" class="payment-preview-modal" hidden>
+  <header class="payment-preview-header">
+    <h2 id="paymentPreviewTitle" class="payment-preview-title">Podgląd</h2>
+    <button
+      type="button"
+      id="paymentPreviewClose"
+      class="payment-preview-close"
+      aria-label="Zamknij podgląd"
+      title="Zamknij"
+    >×</button>
+  </header>
+  <main id="paymentPreviewBody" class="payment-preview-body"></main>
+</div>
+
+<script src="{{ url_for('static', filename='js/pages/payments/payments.js') }}?v=3"></script>
+{% endblock %}

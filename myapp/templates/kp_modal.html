@@ -1,0 +1,81 @@
+<!-- templates/kp_modal.html -->
+<div class="p-3" id="kp-root" data-job-id="{{ job.id }}">
+  <!-- nagłówek w modalu jest poza body, tu dajemy tylko treść -->
+  <div class="row g-3 mb-3">
+    <div class="col-md-4">
+      <label class="form-label">Data wystawienia:</label>
+      <input type="date" class="form-control" id="kp-date"
+             value="{{ (job.scheduled_date or loop|default) or '' }}">
+    </div>
+    <div class="col-md-8">
+      <div class="form-text">Dane Klienta</div>
+      <div class="border rounded p-2">
+        <div><strong>{{ job.client.name }}</strong></div>
+        <div>{{ job.client.postal_code }} {{ job.client.city }}</div>
+        <div>{{ job.client.address }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header bg-warning">Opis</div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th data-look="width-70">Opis</th>
+              <th data-look="width-25">Kwota [PLN]</th>
+              <th data-look="width-5"></th>
+            </tr>
+          </thead>
+          <tbody id="kpBody">
+            {% for l in lines %}
+            <tr>
+              <td><input class="form-control" name="kp_name" value="{{ l.name }}"></td>
+              <td>
+                <div class="input-group">
+                  <input class="form-control text-end" name="kp_price"
+                         value="{{ '%.2f' % (l.price or 0) }}">
+                  <span class="input-group-text">PLN</span>
+                </div>
+              </td>
+              <td class="text-end">
+                <button type="button" class="btn btn-sm btn-outline-danger" data-action="kp-remove">🗑️</button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <button type="button" class="btn btn-sm btn-primary" id="kp-add">➕ dodaj pozycję</button>
+      <div class="text-end mt-3">
+        <strong>Razem: <span id="kp-total">0.00</span> PLN</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-4">
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="kp-transfer">
+        <label class="form-check-label" for="kp-transfer">Płatne przelewem</label>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="kp-settled">
+        <label class="form-check-label" for="kp-settled">Rozliczone</label>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Faktura</label>
+      <input class="form-control" id="kp-invoice" placeholder="nr faktury (opcjonalnie)">
+    </div>
+  </div>
+
+  <div class="text-end">
+    <button type="button" class="btn btn-success" id="kp-save">zapisz</button>
+  </div>
+</div>

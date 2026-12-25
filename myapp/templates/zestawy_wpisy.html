@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Planowanie, {{ service_set.name }}{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/zestawy_wpisy.css') }}?v=1">
+
+<div class="container-fluid">
+  <div class="header-bar">PLANOWANIE, {{ service_set.name }}</div>
+
+  <button type="button" class="btn btn-outline-primary my-3" data-map-upcoming data-map-set="{{ service_set.id }}">Mapa serwisów zestawu</button>
+  <!-- FILTRY -->
+  <div class="card my-3">
+    <div class="card-body">
+      <form class="row g-3 align-items-end" method="get">
+        <div class="col-md-2">
+          <label class="form-label">Data od:</label>
+          <input type="date" class="form-control" name="date_from" value="{{ request.args.get('date_from','') }}">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Data do:</label>
+          <input type="date" class="form-control" name="date_to" value="{{ request.args.get('date_to','') }}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Województwo:</label>
+          <select class="form-select" name="voivodeship" data-submit-filter="all">
+            <option value="">(wszystkie)</option>
+            {% for v in voivodeships %}
+              <option value="{{ v }}" {% if request.args.get('voivodeship')==v %}selected{% endif %}>{{ v }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Powiat:</label>
+          <select class="form-select" name="county">
+            <option value="">(wszystkie)</option>
+            {% for c in counties %}
+              <option value="{{ c }}" {% if request.args.get('county')==c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2 text-end">
+          <button type="submit" class="btn btn-primary w-100">Filtruj</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- LISTA WPISÓW -->
+  <div class="fluid-breakout padded">
+  <div class="table-responsive">
+    <table class="table table-striped table-bordered align-middle mb-0 vlines w-100 table-header-green">
+      <thead>
+        <tr>
+          <th data-look="width-60px">Lp</th>
+          <th>Nazwa</th>
+          <th>Nr telefonu</th>
+          <th>Ulica</th>
+          <th>Miasto</th>
+          <th>Region</th>
+          <th>Urządzenie</th>
+          <th>Data serwisu</th>
+          <th>Pod.</th>
+        </tr>
+      </thead>
+        <tbody>
+        {% if jobs %}
+            {% for j, c in jobs %}
+            <tr>
+                <td>{{ loop.index }}.</td>
+                <td><button type="button" class="fs-client-map" data-map-client="{{ c.id }}" data-map-set="{{ service_set.id }}">{{ c.name }} ↗</button></td>
+                <td>{{ c.phone or '' }}</td>
+                <td>{{ c.address or 'brak' }}</td>
+                <td>{{ c.city or 'brak' }}</td>
+                <td>
+                {{ c.voivodeship or 'brak' }}{% if c.county %} :: {{ c.county }}{% endif %}
+                </td>
+                <td>
+                {{ j.equipment.name if j.equipment else 'brak' }}
+                {% if j.equipment and j.equipment.eq_type %} ({{ j.equipment.eq_type }}){% endif %}
+                </td>
+                <td>{{ j.scheduled_date or 'brak' }}</td>
+                <td class="text-center">
+                <button class="btn btn-sm btn-outline-primary preview-service-job"
+                        data-job-id="{{ j.id }}">🔍</button>
+                </td>
+            </tr>
+            {% endfor %}
+        {% else %}
+            <tr><td colspan="9" class="text-center text-muted">
+            Brak wpisów dla wybranych filtrów.
+            </td></tr>
+        {% endif %}
+        </tbody>
+
+    </table>
+  </div>
+  </div>
+</div>
+
+<!-- Modal Bootstrap (podgląd) -->
+<div class="modal fade" id="serviceJobModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header" data-look="set-header">
+        <h5 class="modal-title">Edycja serwisu</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zamknij"></button>
+      </div>
+      <div class="modal-body" data-look="padding-0"></div>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/pages/zestawy_wpisy.js') }}?v=1"></script>
+
+{% endblock %}

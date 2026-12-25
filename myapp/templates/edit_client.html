@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Edytuj Klienta{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/edit_client.css') }}?v=1">
+
+<div class="container mt-4">
+  <h4 data-look="background-ffe87c">Dane klienta</h4>
+  <form method="POST">
+    <table class="form-table" data-look="bordered-field">
+      <tr>
+        <td>Status</td>
+        <td>
+          <select name="status">
+            <option value="Aktywny" {% if client.status == 'Aktywny' %}selected{% endif %}>Aktywny</option>
+            <option value="Ukryty" {% if client.status == 'Ukryty' %}selected{% endif %}>Ukryty</option>
+            <option value="Nieaktywny" {% if client.status == 'Nieaktywny' %}selected{% endif %}>Nieaktywny</option>
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <td>Nazwa</td>
+        <td><input type="text" name="name" required value="{{ client.name }}"></td>
+      </tr>
+      <tr>
+        <td>Województwo</td>
+        <td>
+          <select name="voivodeship" id="voivodeship">
+            <option value="">---</option>
+            {% for voiv in dynamic_voivodeships %}
+              <option value="{{ voiv }}" {% if client.voivodeship == voiv %}selected{% endif %}>{{ voiv }}</option>
+            {% endfor %}
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <td>Powiat</td>
+        <td>
+          <select name="county" id="county">
+            <option value="">---</option>
+            {% for cnt in dynamic_counties %}
+              <option value="{{ cnt }}" {% if client.county == cnt %}selected{% endif %}>{{ cnt }}</option>
+            {% endfor %}
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <td>Miejscowość</td>
+        <td>
+          <select name="city" id="city">
+            <option value="{{ client.city }}">{{ client.city }}</option>
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <td>Kod pocztowy</td>
+        <td><input type="text" name="postal_code" id="postal_code" pattern="\d{2}-\d{3}" value="{{ client.postal_code or '' }}"></td>
+      </tr>
+      <tr>
+        <td>Ulica</td>
+        <td><input type="text" name="address" value="{{ client.address or '' }}"></td>
+      </tr>
+      <tr>
+        <td>Telefon 1</td>
+        <td><input type="text" name="phone" value="{{ client.phone or '' }}"></td>
+      </tr>
+      <tr>
+        <td>Telefon 2</td>
+        <td><input type="text" name="phone2" value="{{ client.phone2 or '' }}"></td>
+      </tr>
+      <tr>
+        <td>Telefon 3</td>
+        <td><input type="text" name="phone3" value="{{ client.phone3 or '' }}"></td>
+      </tr>
+      <tr>
+        <td>Adres e-mail</td>
+        <td><input type="email" name="email" value="{{ client.email or '' }}"></td>
+      </tr>
+      <tr>
+        <td>Data ostatniego zakupu</td>
+        <td><input type="date" name="last_service" value="{{ client.last_service.isoformat() if client.last_service else '' }}"></td>
+      </tr>
+      <tr>
+        <td>Uwagi</td>
+        <td><textarea name="description" rows="3">{{ client.description or '' }}</textarea></td>
+      </tr>
+    </table>
+
+    <div class="text-center mt-3">
+      <button type="submit" class="btn btn-primary">Zapisz</button>
+      <a href="{{ url_for('client.real_clients') }}" class="btn btn-secondary">Anuluj</a>
+    </div>
+  </form>
+</div>
+
+<script src="{{ url_for('static', filename='js/client-postal.js') }}?v=20261114-1" defer></script>
+
+{% endblock %}

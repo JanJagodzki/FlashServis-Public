@@ -1,0 +1,239 @@
+.header-bar {
+  background: linear-gradient(to right, #ffef8b, #ffe14b);
+  border: 1px solid #e8d003;
+  color: #4a4a4a;
+  text-align: center;
+  font-weight: 700;
+  padding: 0.7rem 1rem;
+  border-radius: 10px;
+  margin-bottom: 1rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  letter-spacing: 0.4px;
+}
+
+.page-panel {
+  background: #ffffff;
+  border: 1px solid #e7edf5;
+  border-radius: 14px;
+  padding: 1rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+.tabs {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.tabs a {
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid #bfc7d4;
+  background: #f7f9fc;
+  color: #384860;
+  min-width: 130px;
+  text-align: center;
+  transition: all 0.2s ease;
+}
+
+.tabs a:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+}
+
+.tabs a.active {
+  background: #39c16e;
+  color: #fff;
+  border-color: #2aa55a;
+}
+
+.tabs a.arch {
+  background: #dfe8f6;
+}
+
+.tabs a.new {
+  background: #4aa3df;
+  color: #fff;
+  border-color: #2f8dcb;
+}
+
+.list-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.list-caption h5 {
+  margin: 0;
+  font-weight: 700;
+  color: #2f4057;
+}
+
+.list-caption .sub {
+  color: #6c7a89;
+  font-size: 0.95rem;
+}
+
+.table-wrap {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #d8e2ee;
+}
+
+.table-zestawy {
+  margin-bottom: 0;
+  background: #fff;
+}
+
+.table-zestawy thead th {
+  background: linear-gradient(0deg, #2a86b1, #48a8d3);
+  color: #fff;
+  text-align: center;
+  vertical-align: middle;
+  border-color: #2f8fb9;
+  font-size: 0.95rem;
+  padding: 0.85rem 0.65rem;
+  white-space: nowrap;
+}
+
+.table-zestawy tbody td {
+  vertical-align: middle;
+  text-align: center;
+  padding: 0.9rem 0.65rem;
+  border-color: #e5edf5;
+  background: #fff;
+}
+
+.table-zestawy tbody tr:nth-child(even) td {
+  background: #fbfdff;
+}
+
+.table-zestawy tbody tr:hover td {
+  background: #f2f8fc;
+}
+
+.table-zestawy .opis {
+  text-align: left;
+  min-width: 260px;
+}
+
+.set-name {
+  font-weight: 700;
+  color: #2f4057;
+  font-size: 1rem;
+  display: block;
+  margin-bottom: 0.2rem;
+}
+
+.set-meta {
+  font-size: 0.86rem;
+  color: #7b8794;
+}
+
+.mini-badge {
+  display: inline-block;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-top: 0.3rem;
+}
+
+.mini-badge.done {
+  background: #dff5e7;
+  color: #1f7a45;
+  border: 1px solid #bfe8cf;
+}
+
+.count-box {
+  display: inline-block;
+  min-width: 58px;
+  padding: 0.35rem 0.5rem;
+  border-radius: 10px;
+  font-weight: 700;
+  background: #f4f8fc;
+  border: 1px solid #dce7f2;
+  color: #2f4057;
+}
+
+.count-box.done {
+  background: #e8f8ee;
+  border-color: #c8ead4;
+  color: #23834a;
+}
+
+.action-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  align-items: stretch;
+}
+
+.action-group .btn {
+  white-space: nowrap;
+}
+
+.btn-soft-dark {
+  background: #fff;
+  border: 1px solid #b9c4d1;
+  color: #2f4057;
+}
+
+.btn-soft-dark:hover {
+  background: #f4f7fa;
+  color: #223247;
+}
+
+.btn-plan {
+  background: #eef7ff;
+  border: 1px solid #b9dcf6;
+  color: #1b6690;
+  font-weight: 600;
+}
+
+.btn-plan:hover {
+  background: #dff1ff;
+  color: #14516f;
+}
+
+.btn-edit-soft {
+  background: #f7f7fa;
+  border: 1px solid #d5d9e0;
+  color: #4a5568;
+  font-weight: 600;
+}
+
+.btn-edit-soft:hover {
+  background: #eceff3;
+  color: #2d3748;
+}
+
+.empty-state {
+  background: linear-gradient(to right, #fff8d6, #fff2b2);
+  border: 1px solid #efd874;
+  color: #695400;
+  border-radius: 12px;
+  text-align: center;
+  padding: 1rem;
+  margin-top: 1rem;
+  font-weight: 600;
+}
+
+@media (max-width: 992px) {
+  .table-zestawy thead th,
+  .table-zestawy tbody td {
+    font-size: 0.9rem;
+    padding: 0.75rem 0.55rem;
+  }
+
+  .set-name {
+    font-size: 0.95rem;
+  }
+}

@@ -1,0 +1,66 @@
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-{{ name }}"/></svg>
+{%- endmacro %}
+{% macro logo() -%}
+<a class="brand" href="/" aria-label="Flashserwis, strona główna">{{ icon('bolt') }}Flashserwis</a>
+{%- endmacro %}
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% block seo %}<title>{{ 'Rejestracja' if mode == 'register' else 'Logowanie' }} · Flashserwis</title>
+  <meta name="robots" content="noindex,nofollow">{% endblock %}
+  <link rel="icon" href="{{ url_for('static', filename='saas/favicon.svg') }}" type="image/svg+xml">
+  {% for subset in ('latin', 'latin-ext') %}
+  <link rel="preload" href="{{ url_for('static', filename='saas/inter/inter-' ~ subset ~ '-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  {% endfor %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='saas/phone.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='saas/home.css') }}?v=8">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='saas/marketing.css') }}?v=6">
+  <script src="{{ url_for('static', filename='saas/navigation.js') }}" defer></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="symbols">
+  <defs>
+    <path id="i-arrow" d="M4 12h16m-7-7 7 7-7 7"/>
+    <path id="i-down" d="m6 9 6 6 6-6"/>
+    <path id="i-check" d="m5 12 4 4L19 6"/>
+    <g id="i-map"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3ZM9 3v15m6-12v15"/></g>
+    <g id="i-qr"><path d="M3 9V3h6v6zm12 0V3h6v6zM3 21v-6h6v6zm10-8h4v4h4m-8 0v4h4m4-8h.01M21 21h.01"/></g>
+    <g id="i-calendar"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4"/></g>
+    <path id="i-bolt" stroke="none" fill="currentColor" d="M13.5 2 4 14h6.6l-1 8L20 9h-7z"/>
+    <g id="i-clock"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g>
+    <g id="i-pin"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></g>
+    <path id="i-play" fill="currentColor" stroke="none" d="M6 4.7A1.4 1.4 0 0 1 8.14 3.5l12 7.3a1.4 1.4 0 0 1 0 2.4l-12 7.3A1.4 1.4 0 0 1 6 19.3Z"/>
+    <path id="i-menu" d="M3 7h18M3 17h18"/>
+    <path id="i-close" d="m5 5 14 14m0-14L5 19"/>
+  </defs>
+</svg>
+<a class="skip" href="#main">Przejdź do treści</a>
+<header>
+  <div class="wrap bar">
+    {{ logo() }}
+    <nav id="links" aria-label="Główna">
+      <a href="/#funkcje">Funkcje</a><a href="/#pakiety">Cennik</a><a href="/#aplikacja">Aplikacja</a><a href="/#wsparcie">Pytania i odpowiedzi</a>
+    </nav>
+    <div class="actions">
+      {% if mode|default('') != 'login' %}
+      <a href="{{ url_for('auth.login') }}">Zaloguj się</a>
+      {% endif %}
+      {% if mode|default('') != 'register' %}
+      <a class="btn small" href="{{ url_for('auth.register') }}">Załóż konto</a>
+      {% endif %}
+      <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="links" type="button">{{ icon('menu') }}{{ icon('close') }}</button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  {% block content %}{% endblock %}
+</main>
+
+<footer><div class="wrap bar">{{ logo() }}<a href="/#qr">Kody QR</a><a href="/#pakiety">Cennik</a><a href="{{ url_for('auth.login') }}">Logowanie</a></div></footer>
+
+</body>
+</html>

@@ -1,0 +1,432 @@
+/* Widok płatności ma wykorzystać całą szerokość okna, niezależnie od
+     ograniczenia .container znajdującego się w base.html. */
+body > .container.mt-4 {
+  width: 100% !important;
+  max-width: none !important;
+  margin-top: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.payments-screen {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  padding: 0 3px 24px;
+}
+
+.payments-pager {
+  min-height: 46px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px 5px;
+  background: #f3f3f3;
+  border-bottom: 1px solid #d4d4d4;
+}
+
+.payments-page-button {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  background: #e6eaed;
+  color: #0b4267;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.payments-page-button:hover {
+  background: #d6e0e6;
+}
+
+.payments-page-button.active {
+  background: #71808b;
+  color: #fff;
+}
+
+.payments-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: #fff;
+}
+
+.payments-table {
+  width: 100%;
+  min-width: 1120px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin: 0;
+  color: #40516a;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 15px;
+}
+
+.payments-table th {
+  height: 41px;
+  padding: 5px 6px;
+  border: 1px solid #8fc0d3;
+  background: linear-gradient(to bottom, #319fc4 0%, #1688b3 76%, #52bad8 100%);
+  color: #fff;
+  text-align: center;
+  vertical-align: middle;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.payments-table td {
+  height: 40px;
+  padding: 3px 4px;
+  border: 1px solid #c5c5c5;
+  background: #fff;
+  vertical-align: middle;
+}
+
+.payments-table tbody tr:nth-child(even) td {
+  background: #f9f9f9;
+}
+
+.payments-table tbody tr:hover td {
+  background: #dfeefa;
+}
+
+.payments-table tbody tr.is-settled td {
+  background: #edf8ef;
+}
+
+.payments-table tbody tr.is-saving td {
+  opacity: 0.68;
+}
+
+.col-lp {
+  width: 44px;
+}
+.col-date {
+  width: 136px;
+}
+.col-rec {
+  width: auto;
+}
+.col-amount {
+  width: 138px;
+}
+.col-transfer {
+  width: 72px;
+}
+.col-due {
+  width: 136px;
+}
+.col-settled {
+  width: 70px;
+}
+.col-kp {
+  width: 58px;
+}
+.col-service {
+  width: 88px;
+}
+
+.center-cell {
+  text-align: center;
+}
+
+.date-cell,
+.amount-cell {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.date-cell {
+  text-align: center;
+}
+
+.recipient-cell {
+  padding-left: 4px !important;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recipient-name,
+.recipient-address {
+  display: inline;
+}
+
+.amount-cell {
+  padding-right: 5px !important;
+}
+
+/* Małe kontrolki statusu, jak w starej tabeli. */
+.payment-status-label {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  margin: 0;
+  cursor: pointer;
+}
+
+.payment-status-label input[type='checkbox'] {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-width: 1px !important;
+  min-height: 1px !important;
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+.status-symbol {
+  width: 20px;
+  height: 20px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  box-sizing: border-box;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.transfer-symbol {
+  border: 1px solid transparent;
+  background: transparent;
+  color: transparent;
+}
+
+.payment-transfer:checked + .transfer-symbol {
+  border-color: #78bb6b;
+  background: linear-gradient(#8bd77b, #4fab4d);
+  color: #fff;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.45);
+}
+
+.payment-transfer:checked + .transfer-symbol::before {
+  content: '✓';
+}
+
+.settled-symbol {
+  border: 1px solid #ef928d;
+  background: linear-gradient(#ff8a82, #dd4942);
+  color: #fff;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.45);
+}
+
+.settled-symbol::before {
+  content: '−';
+  transform: translateY(-1px);
+}
+
+.payment-settled:checked + .settled-symbol {
+  border-color: #78bb6b;
+  background: linear-gradient(#8bd77b, #4fab4d);
+}
+
+.payment-settled:checked + .settled-symbol::before {
+  content: '✓';
+  transform: none;
+}
+
+/* Termin pozostaje pełnoprawnym inputem date, ale jest zwarty. */
+.payment-due-date {
+  width: 100%;
+  height: 31px;
+  padding: 1px 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #40516a;
+  text-align: center;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 14px;
+  box-shadow: none;
+}
+
+.payment-due-date:focus {
+  outline: 2px solid #42a7cc;
+  background: #fff;
+}
+
+/* Gdy globalny kalendarz z base.html opakuje input date. */
+.payments-table .global-date-picker {
+  width: 100%;
+  min-width: 0;
+}
+
+.payments-table .global-date-trigger {
+  min-height: 31px;
+  height: 31px;
+  padding: 0 5px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.payments-table .global-date-trigger:hover {
+  transform: none;
+  border: 0;
+  background: #eef7fb;
+}
+
+.payments-table .global-date-caption,
+.payments-table .global-date-icon {
+  display: none;
+}
+
+.payments-table .global-date-value {
+  width: 100%;
+  color: #40516a;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 14px;
+  font-weight: 400;
+  text-align: center;
+}
+
+.table-icon-button {
+  width: 37px;
+  height: 31px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 19px;
+  line-height: 1;
+}
+
+.table-icon-button:hover {
+  background: #e5f1f7;
+  transform: scale(1.06);
+}
+
+.table-icon-button.kp {
+  color: #58b963;
+  text-shadow: 0 1px 0 #fff;
+}
+
+.table-icon-button.service {
+  color: #3889bc;
+  text-shadow: 0 1px 0 #fff;
+}
+
+.empty-payments {
+  height: 90px !important;
+  text-align: center;
+  color: #6f7c8d;
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 700;
+}
+
+/* Pełnoekranowy podgląd serwisu i KP. */
+.payment-preview-modal[hidden] {
+  display: none !important;
+}
+
+.payment-preview-modal {
+  position: fixed;
+  z-index: 2147482500;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 64px minmax(0, 1fr);
+  background: #fff;
+}
+
+.payment-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 14px 0 20px;
+  background: linear-gradient(to right, #3399cc, #0077aa);
+  color: #fff;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22);
+}
+
+.payment-preview-title {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.payment-preview-close {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: #d71920;
+  color: #fff;
+  font-size: 38px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(120, 0, 0, 0.35);
+}
+
+.payment-preview-close:hover {
+  background: #ad0f15;
+  transform: scale(1.04);
+}
+
+.payment-preview-body {
+  min-height: 0;
+  overflow: auto;
+  padding: 0;
+  background: #fff;
+}
+
+.payment-preview-loading,
+.payment-preview-error {
+  min-height: 240px;
+  display: grid;
+  place-items: center;
+  padding: 30px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.payment-preview-error {
+  color: #bd1f2d;
+}
+
+body.payment-modal-open {
+  overflow: hidden !important;
+}
+
+@media (max-width: 760px) {
+  .payments-pager {
+    justify-content: flex-start;
+    overflow-x: auto;
+  }
+
+  .payment-preview-modal {
+    grid-template-rows: 58px minmax(0, 1fr);
+  }
+
+  .payment-preview-header {
+    padding-left: 12px;
+  }
+
+  .payment-preview-title {
+    font-size: 16px;
+  }
+
+  .payment-preview-close {
+    width: 46px;
+    height: 46px;
+    font-size: 34px;
+  }
+}

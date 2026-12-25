@@ -1,0 +1,25 @@
+{% for category, message in get_flashed_messages(with_categories=true) %}<div role="alert" class="form-message {{ category }}">{{ message }}</div>
+{% endfor %}
+<form method="post">
+<input type="hidden" name="login_token" value="{{ login_token }}">
+{% if mode == 'register' %}<label for="company">Firma lub imię</label>
+<input id="company" name="company" autocomplete="organization" minlength="2" maxlength="180" value="{{ request.form.get('company', '') }}" required>
+<label for="email">Adres e-mail do kontaktu</label>
+<input id="email" type="email" name="email" autocomplete="email" maxlength="254" value="{{ request.form.get('email', '') }}" required>
+{% endif %}
+<label for="username">Login</label>
+<input id="username" name="username" autocomplete="username" maxlength="{{ 80 if mode == 'register' else 150 }}" {% if mode == 'register' %}minlength="3" pattern="[A-Za-z0-9_.\-]{3,80}" aria-describedby="username-help"{% endif %} value="{{ request.form.get('username', '') }}" required>
+{% if mode == 'register' %}<small id="username-help">Litery bez polskich znaków, cyfry, kropka, myślnik lub podkreślenie.</small>
+{% endif %}
+<label for="password">Hasło</label>
+<input id="password" type="password" name="password" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" {% if mode == 'register' %}minlength="12" maxlength="128" aria-describedby="password-help"{% else %}maxlength="256"{% endif %} required>
+{% if mode == 'register' %}<small id="password-help">Minimum 12 znaków. Najlepiej kilka łatwych do zapamiętania słów.</small>
+<label for="confirm">Powtórz hasło</label>
+<input id="confirm" type="password" name="confirm" autocomplete="new-password" minlength="12" maxlength="128" required>
+<label for="plan">Wybierz pakiet</label>
+<select id="plan" name="plan">
+{% for key, name in plan_names.items() %}<option value="{{ key }}" {% if selected_plan == key %}selected{% endif %}>{{ name }}{{ ', bezpłatnie' if key == 'basic' else (', 29,99 zł / miesiąc' if key == 'standard' else ', 59,99 zł / miesiąc') }}</option>
+{% endfor %}</select>
+<div class="form-note">Rejestracja jest bezpłatna. Wybór Standardowego (29,99 zł/mies.) lub Premium (59,99 zł/mies.) zapisuje zgłoszenie. Aktywację i rozliczenie potwierdzamy osobno. Ten formularz nie pobiera płatności.</div>
+<p class="privacy-note">Login, e-mail i nazwa służą obsłudze konta oraz kontaktowi w sprawie wybranego wsparcia. E-mail nie jest potwierdzany podczas rejestracji, sprawdź jego poprawność.</p>
+{% endif %}

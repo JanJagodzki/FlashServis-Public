@@ -1,0 +1,256 @@
+<!-- templates/service_job_preview.html -->
+<div class="container-fluid p-3">
+
+  <!-- Nagłówek -->
+  <div class="mb-4 text-center">
+    <h4 class="text-white py-2 px-3 rounded"
+        data-look="service-heading">
+      Edycja serwisu
+    </h4>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- ◀️ Terminarz -->
+    <div class="col-lg-6">
+      <div class="card mb-4">
+        <div class="card-header bg-warning text-dark">Terminarz</div>
+        <div class="card-body">
+          <div class="row g-2 align-items-center mb-2">
+            <div class="col-auto">
+              <label for="job-set" class="col-form-label">Zestaw:</label>
+            </div>
+            <div class="col">
+              <select id="job-set" class="form-select">
+                <option value="">nie przypisuj</option>
+                {% if job.set and job.set.is_complete %}
+        <option value="{{ job.set.id }}" selected disabled>{{ job.set.name }}, archiwum (obecny zestaw)</option>
+        {% endif %}
+        {% for s in all_sets %}
+                  <option value="{{ s.id }}" {% if job.set_id==s.id %}selected{% endif %}>
+                    {% if s.execution_date %}{{ s.execution_date }}, {% endif %}{{ s.name }}
+                  </option>
+                {% endfor %}
+              </select>
+              <div class="form-text">Zapis do wybranego zestawu działa niezależnie od „Wizyta umówiona”.</div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Planowany dzień:</label>
+            <input type="date" class="form-control" data-date-caption="Rzeczywita Data Wykonania"
+                   id="job-date" value="{{ job.scheduled_date.isoformat() if job.scheduled_date else '' }}">
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-6">
+              <label class="form-label">Godzina od:</label>
+              <select class="form-select" id="job-start">
+                {% for h in range(6, 23) %}
+                <option value="{{ '%02d:00'|format(h) }}"
+                        {% if job.start_time and job.start_time.hour == h %}selected{% endif %}>
+                  {{ '%02d:00'|format(h) }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label">Godzina do:</label>
+              <select class="form-select" id="job-end">
+                {% for h in range(6, 23) %}
+                <option value="{{ '%02d:00'|format(h) }}"
+                        {% if job.end_time and job.end_time.hour == h %}selected{% endif %}>
+                  {{ '%02d:00'|format(h) }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox"
+                   id="job-visit" {% if job.visit_scheduled %}checked{% endif %}>
+            <label class="form-check-label" for="job-visit">Wizyta umówiona</label>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Koszt usługi:</label>
+            <p id="job-cost-display" class="form-control-plaintext fw-bold">
+              {{ '{:,.2f}'.format(job.cost or 0) }} PLN
+            </p>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Uwagi serwisu:</label>
+            <textarea id="job-notes" class="form-control" rows="4">{{ job.notes or '' }}</textarea>
+              <div class="form-check mb-3">
+    <input class="form-check-input" type="checkbox"
+           id="job-completed"
+           {% if job.completed %}checked{% endif %}>
+    <label class="form-check-label" for="job-completed">
+      Serwis zakończony
+    </label>
+  </div>
+  <div id="nextServiceSection" data-look="hidden-field">
+  <div class="alert alert-warning text-center">Kolejny serwis</div>
+  <div class="form-check mb-3">
+    <input class="form-check-input" type="checkbox" id="schedule-next-service" {% if not next_service_descriptions %}disabled{% endif %}>
+    <label class="form-check-label" for="schedule-next-service">
+      Podczas zapisu zaplanuj kolejny serwis
+    </label>
+  </div>
+  <div id="next-schedule-options">
+    <div class="mb-3">
+      <label class="form-label">Typ kolejnego serwisu:</label>
+      <select class="form-select" id="next-service-type">
+        {% for desc in next_service_descriptions %}
+          <option
+            value="{{ desc.id }}"
+            data-interval="{{ desc.interval }}"
+          >
+            {{ desc.name }} (co {{ desc.interval }} mc.)
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="row mb-3">
+      <div class="col-4">
+        <label class="form-label">Kolejny serwis za:</label>
+        <select class="form-select" id="next-service-interval">
+          {% for m in range(1,37) %}<option value="{{m}}">{{m}}</option>{% endfor %}
+        </select> mc.
+      </div>
+      <div class="col-8">
+        <label class="form-label">Sugerowana data serwisu:</label>
+        <input type="date" class="form-control" id="next-service-date">
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Uwagi do kolejnego serwisu:</label>
+      <textarea id="next-service-notes" class="form-control" rows="3"></textarea>
+    </div>
+  </div>
+</div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ▶️ Dane klienta & urządzenie -->
+    <div class="col-lg-6">
+      <!-- Klient -->
+      <div class="card mb-4">
+        <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+          <span>Dane klienta</span>
+          <a href="{{ url_for('client.edit_client', client_id=job.client_id) }}"
+             target="_blank"
+             rel="noopener"
+             class="btn btn-sm btn-dark">
+            ✏️ Edytuj
+          </a>
+        </div>
+        <div class="card-body">
+          <p><strong>Nazwa:</strong> {{ job.client.name }}</p>
+          <p><strong>Adres:</strong><br>
+             {{ job.client.voivodeship }} / {{ job.client.county }} / {{ job.client.city }}<br>
+             {{ job.client.address }}</p>
+          <p><strong>Telefon:</strong> {{ job.client.phone }}</p>
+          <p><strong>Uwagi klienta:</strong> {{ job.client.description or '-' }}</p>
+        </div>
+      </div>
+
+      <!-- Urządzenie -->
+      <div class="card mb-4">
+        <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+          <span>Urządzenie</span>
+          <a href="{{ url_for('client.assign_equipment', client_id=job.client_id, edit_equipment=job.equipment_id) }}"
+             target="_blank"
+             rel="noopener"
+             class="btn btn-sm btn-dark">
+            ✏️ Edytuj
+          </a>
+        </div>
+        <div class="card-body">
+          <p><strong>Nazwa:</strong> {{ job.equipment.name if job.equipment else 'Brak urządzenia' }}</p>
+          <p><strong>Grupa:</strong> {{ (job.equipment.eq_type or '-') if job.equipment else '-' }}</p>
+          <p><strong>Uwagi sprzętu:</strong> {{ (job.equipment.description or '-') if job.equipment else '-' }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Historia serwisów -->
+
+  <!-- Schemat serwisowy (edytowalny) -->
+
+  {% if not next_service_descriptions %}
+  <div class="alert alert-info mt-3">Brak schematu z interwałem do zaplanowania kolejnego serwisu.</div>
+  {% endif %}
+  <div class="card mt-3">
+    <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+      <span>Schemat serwisowy</span>
+      <div>
+        <button type="button" class="btn btn-sm btn-primary" id="schema-add-row">➕ dodaj pozycję</button>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th data-look="width-60">Nazwa usługi</th>
+            <th data-look="width-30">Cena [PLN]</th>
+            <th data-look="width-10">Usuń</th>
+          </tr>
+        </thead>
+
+        <tbody id="schemaBody">
+          {# FLASH_SERVIS_20261009: dobór pozycji wykonuje trasa, bez curr.name. #}
+          {% for line in preview_service_lines %}
+          <tr class="schema-child-row">
+            <td><input class="form-control schema-child-name" value="{{ line.name or '' }}"></td>
+            <td>
+              <div class="input-group">
+                <input class="form-control text-end schema-child-price" value="{{ '%.2f' % (line.price or 0) }}">
+                <span class="input-group-text">PLN</span>
+                <button type="button" class="btn btn-outline-danger btn-sm schema-remove">Usuń</button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+
+      </table>
+    </div>
+  </div>
+
+  <!-- Zapis -->
+  <div class="text-end mt-4">
+    <button class="btn btn-success" id="save-btn"
+            data-job-id="{{ job.id }}">💾 Zapisz wszystko</button>
+  </div>
+
+<div class="card mt-4" id="clientHistory" data-client-id="{{ job.client_id }}">
+  <div class="card-header bg-info text-white">
+    Historia serwisów, {{ job.client.name }}
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0">
+        <thead>
+          <tr>
+            <th data-look="width-60px">Lp.</th>
+            <th data-look="width-140px">Data serwisu</th>
+            <th data-look="width-180px">Nazwa</th>
+            <th data-look="width-120px">Umówiony</th>
+            <th data-look="width-120px">Cena</th>
+            <th>Uwagi</th>
+          </tr>
+        </thead>
+        <tbody id="clientHistoryBody">
+          <tr><td colspan="6" class="text-center text-muted">Ładowanie…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

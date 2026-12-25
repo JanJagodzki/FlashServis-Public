@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Nowy zestaw{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/new_zestaw/styles.css') }}?v=1">
+
+<div class="new-set-page">
+  <div class="new-set-card">
+    <div class="new-set-header">
+      <h1>Utwórz nowy zestaw</h1>
+      <p>Nadaj zestawowi nazwę i wybierz termin realizacji.</p>
+    </div>
+
+    <div class="new-set-body">
+      <form method="POST">
+        <div class="form-section">
+          <div class="form-group-custom">
+            <label for="set-name" class="form-label">
+              <span>✦</span>
+              <span>Opis / nazwa zestawu</span>
+            </label>
+
+            <input
+              id="set-name"
+              name="name"
+              class="form-control"
+              required
+              autocomplete="off"
+              placeholder="np. Trasa Poznań północ"
+              value="{{ form.name or '' }}"
+            >
+
+            <div class="field-help">
+              Nazwa będzie widoczna na liście zestawów oraz w widoku planowania trasy.
+            </div>
+          </div>
+
+          <div class="form-group-custom">
+            <label class="form-label" for="date-display">
+              <span>◷</span>
+              <span>Data zestawu</span>
+            </label>
+
+            <div class="calendar-field-wrap" id="calendar-wrap">
+              <!-- Backend nadal dostaje zwykłe execution_date w formacie YYYY-MM-DD -->
+              <input
+                type="hidden"
+                id="execution-date"
+                name="execution_date"
+                value="{{ form.execution_date or '' }}"
+              >
+
+              <button
+                type="button"
+                class="date-display"
+                id="date-display"
+                aria-haspopup="dialog"
+                aria-expanded="false"
+              >
+                <span class="date-display-main">
+                  <span class="date-display-icon">📅</span>
+
+                  <span class="date-display-copy">
+                    <span class="date-display-label">Wybrany termin</span>
+                    <span class="date-display-value empty" id="date-display-value">
+                      Kliknij, aby wybrać datę
+                    </span>
+                  </span>
+                </span>
+
+                <span class="date-chevron">⌄</span>
+              </button>
+
+              <div
+                class="calendar-popover"
+                id="calendar-popover"
+                role="dialog"
+                aria-label="Wybór daty zestawu"
+              >
+                <div class="calendar-top">
+                  <div class="calendar-selects">
+                    <select
+                      class="calendar-select"
+                      id="calendar-month-select"
+                      aria-label="Wybierz miesiąc"
+                    ></select>
+
+                    <select
+                      class="calendar-select"
+                      id="calendar-year-select"
+                      aria-label="Wybierz rok"
+                    ></select>
+                  </div>
+
+                  <div class="calendar-nav">
+                    <button
+                      type="button"
+                      class="calendar-nav-btn"
+                      id="calendar-prev"
+                      aria-label="Poprzedni miesiąc"
+                    >‹</button>
+
+                    <button
+                      type="button"
+                      class="calendar-nav-btn"
+                      id="calendar-next"
+                      aria-label="Następny miesiąc"
+                    >›</button>
+                  </div>
+                </div>
+
+                <div class="calendar-body">
+                  <div class="calendar-weekdays">
+                    <div class="calendar-weekday">Pon</div>
+                    <div class="calendar-weekday">Wt</div>
+                    <div class="calendar-weekday">Śr</div>
+                    <div class="calendar-weekday">Czw</div>
+                    <div class="calendar-weekday">Pt</div>
+                    <div class="calendar-weekday">Sob</div>
+                    <div class="calendar-weekday">Nie</div>
+                  </div>
+
+                  <div class="calendar-days" id="calendar-days"></div>
+                </div>
+
+                <div class="calendar-footer">
+                  <button type="button" class="calendar-clear" id="calendar-clear">
+                    Wyczyść
+                  </button>
+
+                  <button type="button" class="calendar-today" id="calendar-today">
+                    Dzisiaj
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="calendar-selected-summary" id="calendar-summary">
+              <span>✓</span>
+              <span id="calendar-summary-text"></span>
+            </div>
+
+            <div class="field-help">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <a href="{{ url_for('zestawy.zestawy') }}" class="btn btn-cancel">
+            Anuluj
+          </a>
+
+          <button type="submit" class="btn btn-create">
+            ➕ Utwórz zestaw
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/pages/new_zestaw/calendar.js') }}?v=1"></script>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'marketing_base.html' %}
+{% block content %}
+{% set register = mode == 'register' %}
+<section class="auth-view">
+  <div class="wrap auth-grid">
+    <div class="auth-intro">
+      <h1>{{ 'Załóż konto' if register else 'Zaloguj się' }}<span>.</span></h1>
+      {% if register %}
+        <p>Po rejestracji możesz dodać klientów, przypisać im urządzenia i zaplanować pierwsze wizyty.</p>
+      {% else %}
+        <p>Wróć do swoich zleceń, sprawdź terminy i zaplanuj trasę na dziś.</p>
+      {% endif %}
+      <a class="more" href="/">← Wróć na stronę główną</a>
+    </div>
+    <div class="auth-card">
+      <h2>{{ 'Dane konta' if register else 'Logowanie' }}</h2>
+      {% include 'marketing/fields.html' %}
+        <button class="btn" type="submit">{{ 'Utwórz darmowe konto' if register else 'Zaloguj się' }} {{ icon('arrow') }}</button>
+      </form>
+      <p class="switch">{{ 'Masz już konto?' if register else 'Nie masz konta?' }}
+        <a href="{{ url_for('auth.login') if register else url_for('auth.register') }}">{{ 'Zaloguj się' if register else 'Załóż konto' }}</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

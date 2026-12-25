@@ -1,0 +1,137 @@
+/* GLOBALNIE: bardzo duże i wygodne checkboxy */
+input[type='checkbox'] {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px;
+  min-height: 30px;
+  cursor: pointer;
+  accent-color: var(--primary-color);
+  vertical-align: middle;
+}
+
+/* Poprawne odstępy dla checkboxów Bootstrap */
+.form-check {
+  min-height: 38px;
+  padding-left: 2.7rem;
+  display: flex;
+  align-items: center;
+}
+
+.form-check .form-check-input {
+  margin-left: -2.7rem;
+  margin-top: 0;
+  position: absolute;
+}
+
+.form-check-label,
+label:has(input[type='checkbox']) {
+  cursor: pointer;
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
+/* Większy obszar kliknięcia checkboxów umieszczonych w tabelach */
+td input[type='checkbox'],
+th input[type='checkbox'] {
+  margin: 5px;
+}
+:root {
+  --primary-color: var(--accent);
+  --primary-dark: #4330be;
+  --secondary-color: var(--accent);
+  --accent-color: var(--accent);
+  --success-color: #10b981;
+  --warning-color: #f59e0b;
+  --danger-color: #ef4444;
+  --info-color: #3b82f6;
+  --dark-color: #1f2937;
+  --light-color: #f8fafc;
+  --border-color: #e2e8f0;
+  --text-primary: #1e293b;
+  --text-secondary: #64748b;
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Kontener główny */
+.container {
+  max-width: 1200px;
+}
+
+/* Nowoczesne alerty */
+.alert {
+  border: none;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+  font-weight: 500;
+  padding: 1rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.alert-success {
+  background: linear-gradient(
+    135deg,
+    rgba(16, 185, 129, 0.1) 0%,
+    rgba(16, 185, 129, 0.05) 100%
+  );
+  border-left: 4px solid var(--success-color);
+  color: #065f46;
+}
+
+.alert-danger {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(239, 68, 68, 0.05) 100%);
+  border-left: 4px solid var(--danger-color);
+  color: #991b1b;
+}
+
+.alert-warning {
+  background: linear-gradient(
+    135deg,
+    rgba(245, 158, 11, 0.1) 0%,
+    rgba(245, 158, 11, 0.05) 100%
+  );
+  border-left: 4px solid var(--warning-color);
+  color: #92400e;
+}
+
+.alert-info {
+  background: linear-gradient(
+    135deg,
+    rgba(59, 130, 246, 0.1) 0%,
+    rgba(59, 130, 246, 0.05) 100%
+  );
+  border-left: 4px solid var(--info-color);
+  color: #1e40af;
+}
+
+.alert .close {
+  font-size: 1.5rem;
+  font-weight: 300;
+  color: inherit;
+  opacity: 0.6;
+  transition: all 0.2s ease;
+}
+
+.alert .close:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--light-color);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(var(--primary-color), var(--secondary-color));
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(var(--primary-dark), var(--secondary-color));
+}

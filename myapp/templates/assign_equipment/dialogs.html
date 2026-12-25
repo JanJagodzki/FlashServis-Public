@@ -1,0 +1,163 @@
+<div id="equipmentModal" data-look="equipment-dialog">
+  <div data-look="background-3399cc">
+    <strong>Towary</strong>
+    <button data-action="closeModal" data-look="close-dialog">×</button>
+  </div>
+  <div data-look="padding-10px">
+    <div data-look="text-align-right">
+      <button class="btn btn-primary btn-sm" data-action="openProductModal">dodaj ręcznie</button>
+    </div>
+    <table data-look="equipment-table">
+      <thead data-look="background-0077aa">
+        <tr>
+          <th data-look="padding-5px">Lp</th>
+          <th data-look="padding-5px">Nazwa</th>
+          <th data-look="padding-5px">Grupa</th>
+          <th data-look="padding-5px">Schematy</th>
+          <th data-look="padding-5px"></th>
+        </tr>
+      </thead>
+      <tbody id="tmplBody"><!-- uzupełni JS --></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="newProductModal" class="equipment-editor-modal" data-look="hidden-field">
+  <div class="equipment-editor-header">
+    <strong id="productModalTitle">Dodaj sprzęt</strong>
+    <button
+      type="button"
+      class="equipment-editor-close"
+      data-action="closeProductModal"
+      title="Zamknij"
+      aria-label="Zamknij modal dodawania sprzętu">×</button>
+  </div>
+
+  <form
+    method="POST"
+    action="{{ url_for('client.assign_equipment', client_id=client.id) }}"
+    id="newEquipmentForm"
+    class="equipment-editor-form">
+
+    <div class="equipment-editor-scroll" id="equipmentEditorScroll">
+      <input type="hidden" name="equipment_id" id="equipmentIdField" value="">
+
+      <div class="form-check mb-2">
+        <input class="form-check-input" type="checkbox"
+               id="globalServiceChk" name="global_service"
+               checked data-action="toggleServiceCols">
+        <label class="form-check-label" for="globalServiceChk">Serwis</label>
+      </div>
+
+      <div class="table-responsive">
+        <table data-look="equipment-lines">
+          <tr>
+            <td data-look="width-150px">Grupa towarowa</td>
+            <td>
+              <select name="eq_type" data-look="full-width">
+                <option value="">---</option>
+                <option>Zmiękczacze</option>
+                <option>Filtry</option>
+                <option>Odżelaziacze</option>
+              </select>
+            </td>
+          </tr>
+          <tr>
+            <td>Nazwa</td>
+            <td><input name="model_name" data-look="full-width"></td>
+          </tr>
+          <tr>
+            <td>Dodatkowy opis</td>
+            <td>
+              <textarea
+                id="description"
+                name="description"
+                class="form-control"
+                rows="3"
+                data-look="full-width"
+                placeholder="Notatki do tego sprzętu i serwisu"></textarea>
+            </td>
+          </tr>
+          <tr>
+            <td>Data ostatniego zakupu</td>
+            <td>
+              <input type="date"
+                     name="last_service"
+                     id="last_service_input"
+                     value="{{ client.last_service or '' }}"
+                     data-look="full-width">
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <div id="schematyContainer" class="mt-3"></div>
+
+      <div class="mt-3">
+        <button type="button" data-action="openSchematList" class="btn btn-primary btn-sm">
+          dodaj schemat ręcznie
+        </button>
+      </div>
+    </div>
+
+    <!-- Ten pasek nie przewija się i zawsze zostaje widoczny. -->
+    <div class="equipment-editor-actions">
+      <button type="button" class="btn btn-secondary" data-action="closeProductModal">anuluj</button>
+      <button type="submit" class="btn btn-success">zapisz</button>
+    </div>
+  </form>
+</div>
+
+<div id="schematListModal" data-look="product-dialog">
+  <div data-look="background-3399cc">
+    <strong>Lista schematów</strong>
+    <button data-action="closeSchematList" data-look="close-dialog">×</button>
+  </div>
+  <div data-look="padding-12px">
+    <table data-look="product-table">
+      <thead data-look="background-0077aa"><tr><th>Lp</th><th>Nazwa</th><th>wstaw</th></tr></thead>
+      <tbody>
+        {% for i,name in [(1,'Serwis całkowity'),(2,'Serwis dolny'),(3,'Serwis zmiękczacza do wody')] %}
+        <tr>
+          <td data-look="text-align-center">{{ i }}</td><td>{{ name }}</td>
+          <td data-look="text-align-center">
+            <button class="btn btn-success btn-sm"
+                    data-action="insertSchemat" data-argument="{{ 'serwis_calkowity' if i==1 else 'serwis_dolny' if i==2 else 'serwis_woda' }}">+</button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div id="historyModal" data-look="history-dialog">
+  <div data-look="background-3399cc">
+    <strong>Historia serwisów, <span id="histTitle"></span></strong>
+    <div data-look="history-actions">
+      <button id="hist-add-row" class="btn btn-success btn-sm" title="Dodaj wiersz">+</button>
+      <button type="button" data-action="closeHistoryModal"
+              data-look="close-history">×</button>
+    </div>
+  </div>
+  <div data-look="padding-12px">
+    <div class="table-responsive">
+      <table class="table table-sm" data-look="history-table">
+        <thead>
+          <tr data-look="background-e0f4ff">
+            <th data-look="width-60px">Lp.</th>
+            <th data-look="width-140px">Data serwisu</th>
+            <th data-look="width-120px">Nazwa</th>
+            <th data-look="width-120px">Umówiony</th>
+            <th data-look="width-120px">Cena</th>
+            <th>Uwagi</th>
+          </tr>
+        </thead>
+        <tbody id="histBody"></tbody>
+      </table>
+    </div>
+    <div class="text-end mt-2">
+      <button id="hist-save-new" class="btn btn-primary btn-sm">Zapisz nowe wiersze</button>
+    </div>
+  </div>
+</div>

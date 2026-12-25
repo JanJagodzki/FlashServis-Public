@@ -1,0 +1,43 @@
+.header-bar {
+  background: linear-gradient(to right, #ffef8b, #ffe14b);
+  border: 1px solid #e8d003;
+  color: #4a4a4a;
+  text-align: center;
+  font-weight: 700;
+  padding: 0.5rem;
+}
+.table-plan thead th {
+  background: linear-gradient(0deg, #2a86b1, #48a8d3);
+  color: #fff;
+  text-align: center;
+}
+.table-plan tbody td {
+  vertical-align: middle;
+}
+.fluid-breakout {
+  width: 100vw;
+  margin-left: 50%;
+  transform: translateX(-50%);
+}
+/* opcjonalny oddech na krawędziach */
+.fluid-breakout.padded {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+.table-header-green thead th {
+  background-color: #198754 !important; /* Bootstrap success */
+  color: #fff !important;
+}
+
+/* (opcjonalnie) gdy nagłówki są linkami */
+.table-header-green thead th a {
+  color: #fff !important;
+}
+
+.table-header-green.vlines.table-bordered thead th {
+  border-right: 1px solid rgba(255, 255, 255, 0.25) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25) !important;
+}
+.table-header-green.vlines.table-bordered thead th:last-child {
+  border-right: 0 !important;
+}

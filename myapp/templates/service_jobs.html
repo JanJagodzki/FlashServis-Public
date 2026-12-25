@@ -1,0 +1,359 @@
+{% extends "base.html" %}
+
+{% block title %}Serwisy - Planowane{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/service_jobs/styles.css') }}?v=3">
+<div class="container-fluid">
+
+  <div class="alert" data-look="set-title">
+    {% if show_completed %}
+      <strong>Zakończone serwisy</strong>
+    {% else %}
+      <strong>Planowane serwisy</strong>
+    {% endif %}
+  </div>
+
+<div class="full-bleed px-3 mb-3">
+  <div class="card filters-card">
+    <div class="card-body">
+      <form method="get" id="service-filters" class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label for="client" class="form-label">Szukaj klienta</label>
+          <input type="text" class="form-control" id="client" name="client"
+                 value="{{ request.args.client }}"
+                 placeholder="Nazwa, telefon, ulica, miasto, e-mail…">
+        </div>
+        <div class="col-md-3">
+          <label for="date_from" class="form-label">Data od:</label>
+          <div class="filter-date-field" data-date-picker>
+            <input type="hidden"
+                   id="date_from"
+                   name="date_from"
+                   value="{{ request.args.date_from }}">
+
+            <button type="button"
+                    class="filter-date-trigger"
+                    data-date-trigger
+                    aria-expanded="false">
+              <span class="filter-date-copy">
+                <span class="filter-date-caption">Początek zakresu</span>
+                <span class="filter-date-value empty"
+                      data-date-value
+                      data-placeholder="Wybierz datę początkową">
+                  Wybierz datę początkową
+                </span>
+              </span>
+              <span class="filter-date-icon"><i class="fa-regular fa-calendar" aria-hidden="true"></i></span>
+            </button>
+
+            <div class="filter-calendar" data-date-calendar>
+              <div class="filter-calendar-head">
+                <div class="filter-calendar-selects">
+                  <select class="filter-calendar-select"
+                          data-calendar-month-select
+                          aria-label="Wybierz miesiąc"></select>
+
+                  <select class="filter-calendar-select"
+                          data-calendar-year-select
+                          aria-label="Wybierz rok"></select>
+                </div>
+
+                <div class="filter-calendar-nav">
+                  <button type="button"
+                          data-calendar-prev
+                          aria-label="Poprzedni miesiąc">‹</button>
+                  <button type="button"
+                          data-calendar-next
+                          aria-label="Następny miesiąc">›</button>
+                </div>
+              </div>
+
+              <div class="filter-calendar-body">
+                <div class="filter-calendar-weekdays">
+                  <div class="filter-calendar-weekday">Pon</div>
+                  <div class="filter-calendar-weekday">Wt</div>
+                  <div class="filter-calendar-weekday">Śr</div>
+                  <div class="filter-calendar-weekday">Czw</div>
+                  <div class="filter-calendar-weekday">Pt</div>
+                  <div class="filter-calendar-weekday">Sob</div>
+                  <div class="filter-calendar-weekday">Nie</div>
+                </div>
+                <div class="filter-calendar-days" data-calendar-days></div>
+              </div>
+
+              <div class="filter-calendar-footer">
+                <button type="button" class="filter-calendar-clear" data-calendar-clear>
+                  Wyczyść
+                </button>
+                <button type="button" class="filter-calendar-today" data-calendar-today>
+                  Dzisiaj
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <label for="date_to" class="form-label">Data do:</label>
+          <div class="filter-date-field" data-date-picker>
+            <input type="hidden"
+                   id="date_to"
+                   name="date_to"
+                   value="{{ request.args.date_to }}">
+
+            <button type="button"
+                    class="filter-date-trigger"
+                    data-date-trigger
+                    aria-expanded="false">
+              <span class="filter-date-copy">
+                <span class="filter-date-caption">Koniec zakresu</span>
+                <span class="filter-date-value empty"
+                      data-date-value
+                      data-placeholder="Wybierz datę końcową">
+                  Wybierz datę końcową
+                </span>
+              </span>
+              <span class="filter-date-icon"><i class="fa-regular fa-calendar" aria-hidden="true"></i></span>
+            </button>
+
+            <div class="filter-calendar" data-date-calendar>
+              <div class="filter-calendar-head">
+                <div class="filter-calendar-selects">
+                  <select class="filter-calendar-select"
+                          data-calendar-month-select
+                          aria-label="Wybierz miesiąc"></select>
+
+                  <select class="filter-calendar-select"
+                          data-calendar-year-select
+                          aria-label="Wybierz rok"></select>
+                </div>
+
+                <div class="filter-calendar-nav">
+                  <button type="button"
+                          data-calendar-prev
+                          aria-label="Poprzedni miesiąc">‹</button>
+                  <button type="button"
+                          data-calendar-next
+                          aria-label="Następny miesiąc">›</button>
+                </div>
+              </div>
+
+              <div class="filter-calendar-body">
+                <div class="filter-calendar-weekdays">
+                  <div class="filter-calendar-weekday">Pon</div>
+                  <div class="filter-calendar-weekday">Wt</div>
+                  <div class="filter-calendar-weekday">Śr</div>
+                  <div class="filter-calendar-weekday">Czw</div>
+                  <div class="filter-calendar-weekday">Pt</div>
+                  <div class="filter-calendar-weekday">Sob</div>
+                  <div class="filter-calendar-weekday">Nie</div>
+                </div>
+                <div class="filter-calendar-days" data-calendar-days></div>
+              </div>
+
+              <div class="filter-calendar-footer">
+                <button type="button" class="filter-calendar-clear" data-calendar-clear>
+                  Wyczyść
+                </button>
+                <button type="button" class="filter-calendar-today" data-calendar-today>
+                  Dzisiaj
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <label for="region" class="form-label">Województwo:</label>
+          <select class="form-select" id="region" name="region">
+            <option value="">wszystkie</option>
+            {% for r in regions %}
+              <option value="{{ r }}" {% if request.args.region==r %}selected{% endif %}>{{ r }}</option>
+            {% endfor %}
+          </select>
+
+        </div>
+        <div class="col-md-3">
+            <label for="county" class="form-label">Powiat:</label>
+            <select class="form-select" id="county" name="county">
+              <option value="">wszystkie</option>
+              {% for p in counties %}
+                <option value="{{ p }}" {% if request.args.county==p %}selected{% endif %}>{{ p }}</option>
+              {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3 align-self-end">
+          <button type="submit" class="btn btn-primary w-100">Szukaj</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/service_jobs.css') }}?v=3">
+
+<div class="full-bleed px-3 mb-3">
+  <div id="bulk-set-panel" class="card shadow-sm">
+    <div class="card-header fs-basket-heading"><span>Koszyk zestawu <span id="selected-jobs-count" class="fs-basket-count" aria-live="polite">0</span></span><button type="button" id="clear-selected-jobs" class="fs-basket-clear" disabled>Wyczyść</button></div>
+    <div class="card-body">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-4 col-lg-3">
+          <label class="form-label" for="bulk-set-select">Zestaw</label>
+          <select id="bulk-set-select" class="form-select">
+            <option value="">wybierz zestaw</option>
+            {% for s in all_sets %}
+              <option value="{{ s.id }}">
+                {% if s.execution_date %}{{ s.execution_date }}, {% endif %}{{ s.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-6 col-lg-7">
+          <label class="form-label">Zaznaczone serwisy</label>
+          <div id="selected-jobs-box">
+            <ul id="selected-jobs-list" class="mb-0" data-look="list-style-none"></ul>
+          </div>
+        </div>
+
+        <div class="col-md-2 col-lg-2">
+          <button id="btn-add-to-set" type="button" class="btn btn-primary w-100" disabled>Dodaj do zestawu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="full-bleed px-0" data-look="position-relative">
+
+  <!-- BULK SET PANEL (po prawej) -->
+
+  {% include '_service_jobs_pagination_top.html' %}
+  <div class="table-responsive service-table">
+    <table class="table table-striped table-bordered table-hover align-middle text-center mb-0 vlines">
+      <thead class="table-dark">
+        <tr>
+          <th>LP</th>
+          <th>Nazwa</th>
+          <th>Nr telefonu</th>
+          <th>Adres</th>
+          <th>Miasto</th>
+          <th>Woj./Powiat</th>
+          <th>Urządzenie</th>
+          <th>Termin serwisu</th>
+          <th>Um.</th>
+          <th>Zk.</th>
+          <th>Podgląd</th>
+          <th>Zaznaczaj do zestawu</th>
+          <th>Usuń</th>
+          <th>Galeria</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for job in jobs %}
+        <tr>
+          <td>
+            {% if pagination %}
+              {{ loop.index + (pagination.page-1)*pagination.per_page }}
+            {% else %}
+              {{ loop.index }}
+            {% endif %}
+          </td>
+          <td><button type="button" class="fs-client-map" data-map-client="{{ job.client.id }}">{{ job.client.name }} <span aria-hidden="true">↗</span></button></td>
+          <td>{{ job.client.phone or 'brak' }}</td>
+          <td>{{ job.client.address }}</td>
+          <td>{{ job.client.city }}</td>
+          <td>{{ job.client.voivodeship }} / {{ job.client.county }}</td>
+          <td>
+            {{ job.equipment.name }}
+            {% if job.equipment.eq_type %} ({{ job.equipment.eq_type }}){% endif %}
+          </td>
+          <td>{{ job.scheduled_date.strftime('%Y-%m-%d') if job.scheduled_date else '' }}</td>
+          <td>{% if job.visit_scheduled %}✅{% endif %}</td>
+          <td>{% if job.completed %}✅{% endif %}</td>
+          <td>
+          <button class="btn btn-sm btn-primary preview-service-job"
+                  data-job-id="{{ job.id }}" title="Podgląd">
+            <span aria-hidden="true">📋</span><span class="sr-only">Podgląd</span>
+          </button>
+          </td>
+          <td class="text-center">
+            <div class="chk-wrap">
+              <input type="checkbox"
+                    class="job-select chk-input"
+                    id="job_{{ job.id }}"
+                    value="{{ job.id }}"
+                    data-client="{{ job.client.name }}">
+              <label class="chk-box" for="job_{{ job.id }}" title="Zaznacz"></label>
+            </div>
+          </td>
+          <td>
+            <form method="POST"
+                  action="{{ url_for('client.delete_service_job', job_id=job.id) }}"
+                  data-confirm-submit="Na pewno usunąć serwis?">
+              <button type="submit" class="btn btn-sm btn-danger" title="Usuń">
+                <span aria-hidden="true">🗑️</span><span class="sr-only">Usuń</span>
+              </button>
+            </form>
+          </td>
+
+          <td>
+            <a href="{{ url_for('client.client_gallery', client_id=job.client.id) }}"
+              class="btn btn-sm btn-secondary" title="Galeria klienta">
+              <span aria-hidden="true">📷️</span><span class="sr-only">Zdjęcia</span>
+            </a>
+          </td>
+
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% set other_args = other_args|default({}) %}
+
+  {% if pagination %}
+  <nav aria-label="Nawigacja stron" class="py-2">
+    <ul class="pagination justify-content-center mb-0">
+      {% if pagination.has_prev %}
+      <li class="page-item">
+        <a class="page-link"
+           href="{{ url_for(request.endpoint, page=pagination.prev_num, **other_args) }}">
+          Poprzednia
+        </a>
+      </li>
+      {% else %}
+      <li class="page-item disabled"><span class="page-link">Poprzednia</span></li>
+      {% endif %}
+
+      <li class="page-item disabled">
+        <span class="page-link">Strona {{ pagination.page }} / {{ pagination.pages }}</span>
+      </li>
+
+      {% if pagination.has_next %}
+      <li class="page-item">
+        <a class="page-link"
+           href="{{ url_for(request.endpoint, page=pagination.next_num, **other_args) }}">
+          Następna
+        </a>
+      </li>
+      {% else %}
+      <li class="page-item disabled"><span class="page-link">Następna</span></li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+</div>
+
+<!-- Modal Bootstrap -->
+{% include 'service_jobs/dialogs.html' %}
+
+<script src="{{ url_for('static', filename='js/pages/service_jobs/filter-calendar.js') }}?v=3"></script>
+
+<script src="{{ url_for('static', filename='js/pages/service_jobs/preview.js') }}?v=3"></script>
+<script src="{{ url_for('static', filename='js/pages/service_jobs/rows.js') }}?v=3"></script>
+<script src="{{ url_for('static', filename='js/pages/service_jobs/sets.js') }}?v=3"></script>
+
+<!-- FLASH_SERVIS_20261009: także błąd HTTP ma być widoczny w otwartym oknie. -->
+<script src="{{ url_for('static', filename='js/pages/service_jobs.js') }}?v=3"></script>
+
+{% endblock %}

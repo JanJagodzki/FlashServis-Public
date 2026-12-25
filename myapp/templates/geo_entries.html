@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Baza geolokalizacji{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h3>📍 Baza punktów geolokalizacyjnych</h3>
+  <table class="table table-striped">
+    <thead><tr><th>Nazwa</th><th>Latitude</th><th>Longitude</th><th>Data</th></tr></thead>
+    <tbody>
+      {% for e in entries %}
+      <tr>
+        <td>{{ e.name }}</td>
+        <td>{{ e.latitude }}</td>
+        <td>{{ e.longitude }}</td>
+        <td>{{ e.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

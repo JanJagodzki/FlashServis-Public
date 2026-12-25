@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Statystyki{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static',filename='css/statistics.css') }}?v=20261103">
+<div class="stats-page">
+<header class="stats-head"><div><h1>Statystyki</h1><p>{{ date_from.strftime('%d.%m.%Y') }}, {{ date_to.strftime('%d.%m.%Y') }}</p></div><a href="{{ url_for('dashboard.dashboard') }}">Panel Dowodzenia →</a></header>
+<form class="stats-filter" method="get"><label>Termin od<input type="date" name="date_from" value="{{ date_from }}" required></label><label>Termin do<input type="date" name="date_to" value="{{ date_to }}" required></label><button>Pokaż</button></form>
+<div class="stats-now"><span><strong>{{ overview.today }}</strong>do zrobienia dziś</span><span><strong>{{ overview.overdue }}</strong>zaległych</span><span><strong>{{ overview.active_sets }}</strong>otwartych zestawów</span></div>
+<div class="stats-grid">
+{% for label,value,icon in [('Serwisy w terminie',total,'wrench'),('Wykonane',counts.completed,'check'),('Do zaplanowania',counts.available,'calendar-plus'),('Klienci',client_count,'users')] %}<div class="stat-card"><i class="fas fa-{{ icon }}" aria-hidden="true"></i><strong>{{ value }}</strong><span>{{ label }}</span></div>{% endfor %}
+</div>
+<div class="stats-panels"><section class="stats-panel"><h2>Serwisy według terminu{% if weekly %} · tygodnie{% endif %}</h2>
+{% if total %}<div class="stats-chart" role="img" aria-label="Liczba wszystkich i wykonanych serwisów według zaplanowanego terminu">{% for item in timeline %}<div class="stats-day" title="{{ item.label }}: {{ item.total }}, wykonane {{ item.completed }}"><div class="stats-bar" data-bar-height="{{ item.total/peak*140 }}px"><b data-bar-height="{{ item.completed/item.total*100 if item.total else 0 }}%"></b></div><small>{{ item.label }}</small></div>{% endfor %}</div><div class="stats-legend"><span>Wszystkie</span><span>Wykonane</span></div>{% else %}<div class="stats-empty">Brak serwisów w tym terminie</div>{% endif %}
+<p class="stats-note">Zakres dotyczy terminu serwisu, nie daty jego wykonania.</p></section>
+<section class="stats-panel"><h2>Status realizacji · {{ rate }}%</h2><ul class="stats-list">{% for label,value in [('Wykonane',counts.completed),('W zestawach',counts.assigned),('Umówione poza zestawem',counts.booked),('Rozpoczęte poza zestawem',counts.started),('Do zaplanowania',counts.available)] %}<li><span>{{ label }}</span><strong>{{ value }}</strong></li>{% endfor %}</ul><p class="stats-note">Klienci bez lokalizacji: {{ missing }}</p></section></div>
+<div class="stats-panels"><section class="stats-panel"><h2>Województwa</h2><div class="table-responsive"><table class="table stats-table"><thead><tr><th>Województwo</th><th>Wszystkie</th><th>Wykonane</th><th>Do zaplanowania</th></tr></thead><tbody>{% for name,row in regions %}<tr><td>{% if name!='brak województwa' %}<a href="{{ url_for('client.service_jobs',date_from=date_from,date_to=date_to,region=name) }}">{{ region_labels.get(name,name|capitalize) }}</a>{% else %}Brak województwa{% endif %}</td><td>{{ row['total'] }}</td><td>{{ row.completed }}</td><td>{{ row.available }}</td></tr>{% else %}<tr><td colspan="4">Brak danych</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="stats-panel"><h2>Najbliższe zestawy</h2><ul class="stats-list">{% for s in sets %}<li><a href="{{ url_for('zestawy.druk_kp',set_id=s.id) }}">{{ s.name }}</a><small>{{ s.execution_date.strftime('%d.%m') }}</small></li>{% else %}<li>Brak zaplanowanych zestawów</li>{% endfor %}</ul></section></div>
+</div>
+{% endblock %}

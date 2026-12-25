@@ -1,0 +1,74 @@
+body {
+  font-family: 'Inter Variable', system-ui, sans-serif;
+  letter-spacing: -0.015em;
+}
+.topbar .brand {
+  font-size: 20px;
+  letter-spacing: -0.05em;
+  font-weight: 680;
+  gap: 8px;
+}
+.topbar .icon-button {
+  border-color: transparent;
+  background: var(--soft);
+  color: var(--ink);
+}
+.visit-hero h1 {
+  margin-bottom: 6px;
+  font-size: 29px;
+  font-weight: 660;
+  letter-spacing: -0.045em;
+}
+.status:not(.done) {
+  background: #eeebff;
+  border: none;
+  color: var(--brand);
+  font-size: 11px;
+  font-weight: 600;
+}
+.visit-summary strong {
+  font-size: 22px;
+  font-weight: 625;
+  letter-spacing: -0.04em;
+}
+.device {
+  background: white;
+  border-color: var(--line);
+  padding: 14px 16px;
+}
+.device-label,
+.section-kicker {
+  color: var(--brand);
+  letter-spacing: 0.1em;
+  font-size: 10px;
+}
+.device p {
+  font-size: 17px;
+  font-weight: 600;
+}
+.button {
+  border-radius: 12px;
+  font-weight: 580;
+}
+.button.primary {
+  box-shadow: 0 3px 7px #5541db16;
+}
+.primary:hover {
+  background: #4431bf;
+}
+.card {
+  border-radius: 17px;
+  box-shadow: 0 2px 6px #16192503;
+}
+.section-heading h2 {
+  font-weight: 640;
+  letter-spacing: -0.035em;
+}
+@media (max-width: 350px) {
+  .topbar .brand {
+    font-size: 18px;
+  }
+  .visit-summary strong {
+    font-size: 20px;
+  }
+}

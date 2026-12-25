@@ -1,0 +1,20 @@
+<section class="wrap section" id="pakiety">
+    <h2>Cennik</h2>
+    <p>Wszystkie funkcje są dostępne bezpłatnie. Płatne pakiety obejmują pomoc autora programu.</p>
+    <div class="plans">
+      {% for key, price, intro, features in [
+        ('basic', '0', 'Samodzielna obsługa programu', ['Kartoteki klientów i urządzeń', 'Historia zleceń i przeglądów', 'Mapa i planowanie wizyt', 'Dokumenty z QR, zdjęcia i rozliczenia']),
+        ('standard', '29,99', 'Pomoc autora programu', ['Wszystko z pakietu Podstawowego', 'Pomoc w konfiguracji', 'Wprowadzenie do zleceń i kodów QR', 'Wsparcie w codziennej obsłudze']),
+        ('premium', '59,99', 'Indywidualne wdrożenie', ['Wszystko z pakietu Standardowego', 'Pomoc w przygotowaniu danych', 'Szkolenie z pracy w biurze i w terenie', 'Konsultacje dotyczące organizacji wizyt'])
+      ] %}
+      <article>
+        <h3>{{ plans[key] }}</h3>
+        <p>{{ intro }}</p>
+        <div class="price"><strong>{{ price }} zł</strong> / miesiąc</div>
+        <ul>{% for item in features %}<li>{{ icon('check') }} {{ item }}</li>{% endfor %}</ul>
+        <a class="btn {{ 'outline' if key != 'standard' }}" href="{{ url_for('auth.register', plan=key) }}">Wybierz {{ plans[key] }}</a>
+      </article>
+      {% endfor %}
+    </div>
+    <p class="note">Rejestracja jest bezpłatna. Jeśli wybierzesz płatny pakiet, formularz wyśle zgłoszenie. Aktywację i płatność uzgodnimy osobno.</p>
+  </section>

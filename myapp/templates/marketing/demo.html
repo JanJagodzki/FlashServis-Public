@@ -1,0 +1,4 @@
+<form class="demo" method="post" action="{{ url_for('marketing.demo') }}">
+  <input type="hidden" name="login_token" value="{{ login_token }}">
+  <button type="submit" class="btn outline">{{ icon('play') }} Demo</button>
+</form>

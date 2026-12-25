@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Zestawy{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/zestawy.css') }}?v=3">
+
+<div class="container-fluid">
+  <div class="fs-page-heading">Zestawy</div>
+
+  <div class="page-panel">
+    <div class="tabs fs-set-tabs">
+      <a class="{% if tab!='archiwalne' %}active{% endif %}"
+         href="{{ url_for('zestawy.zestawy', tab='aktualne') }}">
+        AKTUALNE
+      </a>
+
+      <a class="arch {% if tab=='archiwalne' %}active{% endif %}"
+         href="{{ url_for('zestawy.zestawy', tab='archiwalne') }}">
+        ARCHIWALNE
+      </a>
+
+      <a class="new" href="{{ url_for('zestawy.new_zestaw') }}">
+        + NOWY
+      </a>
+    </div>
+
+    <div class="list-caption">
+      <div>
+        <h5>Lista zestawów</h5>
+        <div class="sub">
+          Przeglądaj, planuj i drukuj dokumenty dla przygotowanych tras.
+        </div>
+      </div>
+
+      {% if rows %}
+      <div class="sub">
+        Liczba zestawów: <strong>{{ rows|length }}</strong>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if rows %}
+    <div class="table-responsive table-wrap">
+      <table class="table table-hover table-zestawy">
+        <thead>
+          <tr>
+            <th data-look="width-70px">Lp</th>
+            <th data-look="width-140px">Data</th>
+            <th class="opis">Opis zestawu</th>
+            <th data-look="width-150px">Umówione</th>
+            <th data-look="width-150px">Zakończone</th>
+            <th data-look="width-220px">Operacje</th>
+            <th data-look="width-150px">Planowanie</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+          {% set s = r.set %}
+          <tr>
+            <td><strong>{{ loop.index }}</strong></td>
+
+            <td>
+              {% if s.execution_date %}
+                <strong>{{ s.execution_date }}</strong>
+              {% else %}
+                <span class="text-muted">brak</span>
+              {% endif %}
+            </td>
+
+            <td class="opis">
+              <span class="set-name">{{ s.name }}</span>
+              <div class="set-meta">ID zestawu: {{ s.id }}</div>
+
+              {% if s.is_complete %}
+                <span class="mini-badge done">ukończony</span>
+              {% endif %}
+            </td>
+
+            <td>
+              <span class="count-box">{{ r.umowione }}</span>
+            </td>
+
+            <td>
+              <span class="count-box done">{{ r.zakonczone }}</span>
+            </td>
+
+            <td>
+              <div class="action-group">
+                <a class="btn btn-sm btn-soft-dark"
+                   href="{{ url_for('zestawy.druk_kp', set_id=s.id) }}"
+                   title="Drukuj dokumenty KP">
+                  🧾 Operacje
+                </a>
+
+                {% if not s.is_complete %}
+                  <form method="POST"
+                        action="{{ url_for('zestawy.complete_set', set_id=s.id) }}"
+                        class="m-0">
+                    <button class="btn btn-sm btn-outline-success btn-block"
+                            title="Oznacz zestaw jako zakończony"
+                            data-confirm-click="Oznaczyć zestaw jako zakończony?">
+                      ✓ Zakończ zestaw
+                    </button>
+                  </form>
+                    <form
+                      method="POST"
+                      action="{{ url_for('zestawy.delete_set', set_id=s.id) }}"
+                      class="mt-1"
+                      data-confirm-submit="Czy na pewno usunąć zestaw „{{ s.name|e }}”?&#10;&#10;Klienci i serwisy nie zostaną usunięci. Wizyty zostaną ustawione jako „nie przypisuj”."
+                    >
+                      <button type="submit" class="btn btn-danger btn-sm w-100">
+                        🗑 Usuń zestaw
+                      </button>
+                    </form>
+                  <form method="POST"
+                        action="{{ url_for('zestawy.remove_unfinished_from_set', set_id=s.id) }}"
+                        class="mt-1"
+                        data-confirm-submit="Usunąć wszystkich NZ z zestawu? Niezakończone wizyty otrzymają przypisanie serwisu: brak. Zakończone wizyty pozostaną w zestawie.">
+                    <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                      Usuń wszystkich NZ z zestawu
+                    </button>
+                  </form>
+                {% else %}
+                  <form method="POST"
+                        action="{{ url_for('zestawy.reopen_set', set_id=s.id) }}"
+                        class="m-0">
+                    <button class="btn btn-sm btn-outline-secondary btn-block"
+                            title="Przywróć zestaw do aktualnych"
+                            data-confirm-click="Przywrócić zestaw do aktualnych?">
+                      ↩ Przywróć
+                    </button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
+
+            <td>
+              <a class="btn btn-sm btn-plan btn-block"
+                 href="{{ url_for('zestawy.zestaw_wpisy', set_id=s.id) }}">
+                 Planowanie
+              </a>
+            </td>
+
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty-state">
+        Brak zestawów w tej zakładce.
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

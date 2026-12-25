@@ -1,0 +1,80 @@
+{% extends 'marketing_base.html' %}
+{% block seo %}
+  <title>Flashserwis. Zlecenia serwisowe i planowanie wizyt</title>
+  <meta name="description" content="Zaplanuj trasę, sprawdź historię urządzenia i uzupełnij zlecenie u klienta. Flashserwis działa w przeglądarce na komputerze i telefonie. Konto podstawowe jest bezpłatne.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="{{ public_origin }}/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pl_PL">
+  <meta property="og:site_name" content="Flashserwis">
+  <meta property="og:title" content="Flashserwis. Program dla firm serwisowych">
+  <meta property="og:description" content="Planowanie tras, historia urządzeń i obsługa zleceń z telefonu.">
+  <meta property="og:url" content="{{ public_origin }}/">
+  <script type="application/ld+json">{{ {'@context':'https://schema.org','@type':'SoftwareApplication','name':'Flashserwis','applicationCategory':'BusinessApplication','operatingSystem':'Web','url':public_origin + '/', 'description':'Program dla serwisantów: kody QR na dokumentach serwisowych, mobilna obsługa wizyt, klienci, przeglądy, trasy i rozliczenia.', 'offers':[{'@type':'Offer','name':'Podstawowy','price':'0','priceCurrency':'PLN'},{'@type':'Offer','name':'Standardowy','price':'29.99','priceCurrency':'PLN','priceSpecification':{'@type':'UnitPriceSpecification','price':'29.99','priceCurrency':'PLN','unitText':'miesiąc'}},{'@type':'Offer','name':'Premium','price':'59.99','priceCurrency':'PLN','priceSpecification':{'@type':'UnitPriceSpecification','price':'59.99','priceCurrency':'PLN','unitText':'miesiąc'}}]} | tojson }}</script>
+  <script src="{{ url_for('static', filename='saas/route-demo.js') }}?v=6" defer></script>
+  <script src="{{ url_for('static', filename='saas/hero-network.js') }}" defer></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='saas/mobile.css') }}">
+  <script src="{{ url_for('static', filename='saas/mobile.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+  {% set visits = [
+    ('08:30', 'Przegląd klimatyzacji', 'Lipowa 12', ['Kontrola szczelności', 'Czyszczenie filtrów', 'Pomiar temperatury']),
+    ('10:00', 'Wymiana filtrów', 'Polna 4', ['Wymiana wkładów', 'Pomiar ciśnienia', 'Próba szczelności']),
+    ('13:15', 'Naprawa kotła', 'Leśna 8', ['Odczyt błędów', 'Wymiana czujnika', 'Test ogrzewania'])
+  ] %}
+  <section class="hero">
+    <div class="wrap intro">
+      <div class="copy">
+        <h1>Zlecenia serwisowe<br>w&nbsp;biurze i&nbsp;w&nbsp;trasie<span>.</span></h1>
+        <p>Ułóż plan wizyt na mapie. Na miejscu sprawdź historię urządzenia, dodaj zdjęcia i&nbsp;ustal z&nbsp;klientem termin kolejnego przeglądu.</p>
+        <div class="actions">
+          <a class="btn" href="{{ url_for('auth.register', plan='basic') }}">Załóż darmowe konto {{ icon('arrow') }}</a>
+          {% include 'marketing/demo.html' %}
+        </div>
+
+      </div>
+      {% include 'marketing/phone.html' %}
+    </div>
+  </section>
+  <section class="day" id="funkcje">
+    <div class="wrap">
+      <h2 class="sr-only">Jak działa Flashserwis?</h2>
+      <div class="steps">
+        <article>
+          <div class="tile">{{ icon('map') }}</div>
+          <h3>Planowanie trasy</h3>
+          <p>Wybierz zlecenia na dziś i sprawdź adresy na mapie. Ustaw kolejność wizyt, zanim ruszysz w drogę.</p>
+        </article>
+        <article id="qr">
+          <div class="tile">{{ icon('qr') }}</div>
+          <h3>Zlecenia z kodem QR</h3>
+          <p>Zeskanuj kod z dokumentu KP. Po zalogowaniu otworzysz właściwą wizytę i uzupełnisz ją na telefonie.</p>
+        </article>
+        <article>
+          <div class="tile">{{ icon('calendar') }}</div>
+          <h3>Historia przeglądów</h3>
+          <p>Zapisz wykonane prace i odnotuj płatność. Przy następnej wizycie sprawdzisz, kiedy i jakie części wymieniono.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+  {% include 'marketing/mobile.html' %}
+  <section class="tailored wrap">
+    <h2>System dopasowany do Twojej firmy</h2>
+    <p>Potrzebujesz własnego protokołu, innych pól w zleceniu albo dodatkowego etapu rozliczeń? Możemy przygotować dedykowaną wersję Flashserwisu pod sposób pracy Twojego zespołu.</p>
+  </section>
+  {% include 'marketing/prices.html' %}
+  <section class="wrap section help" id="wsparcie">
+    <div>
+      <h2>Pytania i odpowiedzi</h2>
+      <p>Pomoc przy uruchomieniu programu jest dostępna w pakietach Standardowym i Premium.</p>
+      <a class="more" href="#pakiety">Porównaj pakiety {{ icon('arrow') }}</a>
+    </div>
+    <div>
+      <details><summary>Jak korzystać z Flashserwisu na telefonie?</summary><p>Na Androidzie możesz pobrać <a href="#aplikacja">dedykowaną aplikację</a> i zalogować się tym samym kontem co w biurze. Pojedynczą wizytę otworzysz też w przeglądarce po zeskanowaniu kodu QR z dokumentu KP.</p></details>
+      <details><summary>Co zobaczy osoba, która zeskanuje kod QR?</summary><p>Kod prowadzi do konkretnej wizyty. Żeby zobaczyć dane klienta, trzeba zalogować się na konto z dostępem do tego zlecenia.</p></details>
+      <details><summary>Czy inne firmy widzą moich klientów?</summary><p>Nie. Każde nowe konto ma osobną kartotekę klientów, zlecenia i zdjęcia.</p></details>
+      <details><summary>Mam już konto. Jak wrócić do zleceń?</summary><p><a href="{{ url_for('auth.login') }}">Zaloguj się</a> dotychczasowym loginem i hasłem. Historia wizyt jest na Twoim koncie.</p></details>
+    </div>
+  </section>
+{% endblock %}

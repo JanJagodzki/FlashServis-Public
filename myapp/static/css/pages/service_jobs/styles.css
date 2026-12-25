@@ -1,0 +1,502 @@
+/* Pełna szerokość sekcji niezależnie od kontenera w base.html */
+.full-bleed {
+  width: 100vw;
+  margin-left: 50%;
+  transform: translateX(-50%);
+}
+.full-bleed .table-responsive {
+  overflow-x: auto;
+}
+.full-bleed .table {
+  width: 100%;
+}
+
+/* Opcjonalnie: zbijamy padding, żeby stół dochodził do krawędzi */
+.table.vlines {
+  --bs-border-color: rgba(215, 215, 215, 0.7); /* #6c757d z Bootstrap, przyciemniony */
+}
+
+.table.vlines.table-bordered > :not(caption) > * > * {
+  border-width: 0 1px; /* tylko pionowe */
+  border-color: var(--bs-border-color);
+}
+
+.table.vlines.table-bordered thead > tr > th {
+  border-bottom-width: 1px;
+  border-bottom-color: var(--bs-border-color);
+}
+.chk-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* chowamy oryginalny checkbox, ale zostaje “aktywny” */
+.chk-input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+/* nasz duży kafelek */
+.chk-box {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 2px solid rgba(148, 163, 184, 0.55);
+  background: rgb(255, 255, 255);
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* hover */
+.chk-box:hover {
+  transform: translateY(-1px);
+  border-color: rgba(34, 211, 238, 0.8);
+  box-shadow: 0 0 0 0.18rem rgba(34, 211, 238, 0.12);
+}
+
+/* focus z klawiatury */
+.chk-input:focus + .chk-box {
+  border-color: rgba(34, 211, 238, 0.95);
+  box-shadow: 0 0 0 0.22rem rgba(34, 211, 238, 0.18);
+}
+
+/* stan zaznaczenia (ptaszek) */
+.chk-input:checked + .chk-box {
+  background: rgba(59, 130, 246, 0.9); /* niebieskie wypełnienie */
+  border-color: rgba(59, 130, 246, 1);
+}
+
+.chk-input:checked + .chk-box::after {
+  content: '✅️';
+  color: #fff;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1;
+}
+/* FILTRY: karta + labelki */
+.filters-card {
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(200, 200, 200, 0.3);
+  border-radius: 18px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.filters-card .form-label {
+  color: rgba(30, 30, 30, 0.9);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+/* FILTRY: inputy i selecty */
+.filters-card .form-control,
+.filters-card .form-select {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(200, 200, 200, 0.5);
+  color: #1e293b;
+  border-radius: 14px;
+  padding: 0.65rem 0.85rem;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.12s ease;
+}
+
+.filters-card .form-control::placeholder {
+  color: rgba(100, 116, 139, 0.5);
+}
+
+/* ładna strzałka w select (zamiast systemowej) */
+.filters-card .form-select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 2.3rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath fill='%2364748b' d='M5.5 7.5l4.5 5 4.5-5z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.8rem center;
+  background-size: 16px 16px;
+}
+
+.filters-card .form-control:hover,
+.filters-card .form-select:hover {
+  border-color: rgba(34, 211, 238, 0.55);
+  transform: translateY(-1px);
+}
+
+.filters-card .form-control:focus,
+.filters-card .form-select:focus {
+  border-color: rgba(34, 211, 238, 0.9);
+  box-shadow: 0 0 0 0.22rem rgba(34, 211, 238, 0.18);
+}
+
+/* opcje w dropdownie (wspierane zależnie od przeglądarki) */
+.filters-card .form-select option {
+  background: #ffffff;
+  color: #1e293b;
+}
+
+.filters-card {
+  overflow: visible;
+  position: relative;
+  z-index: 20;
+}
+
+.filters-card .card-body {
+  padding: 1.25rem;
+}
+
+.filters-card .btn-primary {
+  min-height: 48px;
+  border-radius: 14px;
+  font-weight: 800;
+  box-shadow: 0 7px 18px rgba(20, 88, 210, 0.18);
+}
+
+.filter-date-field {
+  position: relative;
+}
+
+.filter-date-trigger {
+  width: 100%;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem 0.65rem 0.85rem;
+  border: 2px solid #c8d6e5;
+  border-radius: 14px;
+  background: #fff;
+  color: #172235;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  transition:
+    border-color 0.16s,
+    box-shadow 0.16s,
+    transform 0.16s;
+}
+
+.filter-date-trigger:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.filter-date-trigger:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 0.23rem rgba(19, 155, 211, 0.18);
+}
+
+.filter-date-copy {
+  min-width: 0;
+}
+
+.filter-date-caption {
+  display: block;
+  color: #708094;
+  font-size: 0.71rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.65px;
+  margin-bottom: 0.1rem;
+}
+
+.filter-date-value {
+  display: block;
+  color: #142238;
+  font-size: 0.96rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.filter-date-value.empty {
+  color: #8995a5;
+  font-weight: 600;
+}
+
+.filter-date-icon {
+  width: 39px;
+  height: 39px;
+  flex: 0 0 39px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 5px 13px rgba(8, 125, 172, 0.23);
+}
+
+/*
+  Kalendarz jest przenoszony przez JavaScript bezpośrednio do body,
+  więc żaden transform, overflow ani backdrop-filter go nie przykryje.
+*/
+.filter-calendar {
+  position: fixed;
+  z-index: 2147483000;
+  top: 12px;
+  left: 12px;
+  width: min(460px, calc(100vw - 24px));
+  background: #fff;
+  border: 2px solid #159bd1;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow:
+    0 30px 90px rgba(15, 23, 42, 0.48),
+    0 0 0 6px rgba(21, 155, 209, 0.12);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-7px) scale(0.985);
+  transition:
+    opacity 0.15s ease,
+    visibility 0.15s ease,
+    transform 0.15s ease;
+}
+
+.filter-calendar.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.filter-calendar-head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.9rem;
+  background: var(--accent);
+  color: #fff;
+}
+
+.filter-calendar-selects {
+  display: grid;
+  grid-template-columns: minmax(145px, 1.35fr) minmax(100px, 0.85fr);
+  gap: 0.5rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.filter-calendar-select {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.48rem 0.7rem;
+  border: 2px solid rgba(255, 255, 255, 0.62);
+  border-radius: 10px;
+  background: #fff;
+  color: #12334a;
+  font-size: 0.95rem;
+  font-weight: 900;
+  cursor: pointer;
+  outline: none;
+}
+
+.filter-calendar-select:focus {
+  border-color: #ffe46b;
+  box-shadow: 0 0 0 0.18rem rgba(255, 228, 107, 0.25);
+}
+
+.filter-calendar-select option {
+  background: #fff;
+  color: #172235;
+  font-weight: 700;
+}
+
+.filter-calendar-nav {
+  display: flex;
+  gap: 0.4rem;
+  flex: 0 0 auto;
+}
+
+.filter-calendar-nav button {
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 1.12rem;
+  cursor: pointer;
+}
+
+.filter-calendar-nav button:hover {
+  background: rgba(255, 255, 255, 0.27);
+}
+
+.filter-calendar-body {
+  padding: 1rem;
+  background: #fff;
+}
+
+.filter-calendar-weekdays,
+.filter-calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.42rem;
+}
+
+.filter-calendar-weekdays {
+  margin-bottom: 0.55rem;
+}
+
+.filter-calendar-weekday {
+  padding: 0.32rem 0;
+  text-align: center;
+  color: #66768a;
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.filter-calendar-day {
+  aspect-ratio: 1/1;
+  min-height: 45px;
+  border: 1px solid #dce6ee;
+  border-radius: 11px;
+  background: #f8fbfd;
+  color: #243247;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    background 0.13s,
+    border-color 0.13s,
+    color 0.13s,
+    transform 0.13s;
+}
+
+.filter-calendar-day:hover {
+  background: #e9f7fc;
+  border-color: #2ca9db;
+  color: #08709d;
+  transform: translateY(-1px);
+}
+
+.filter-calendar-day.outside {
+  color: #b5c0cb;
+  background: #fbfcfd;
+  font-weight: 600;
+}
+
+.filter-calendar-day.today {
+  border: 2px solid #e6ad12;
+  background: #fff7d5;
+  color: #705500;
+}
+
+.filter-calendar-day.selected {
+  border-color: #087bad;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(8, 123, 173, 0.26);
+}
+
+.filter-calendar-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.8rem 1rem 1rem;
+  border-top: 1px solid #e4ebf2;
+  background: #f8fbfd;
+}
+
+.filter-calendar-footer button {
+  border-radius: 9px;
+  padding: 0.48rem 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.filter-calendar-clear {
+  border: 1px solid #d2dce6;
+  background: #fff;
+  color: #687687;
+}
+
+.filter-calendar-today {
+  border: 1px solid var(--accent);
+  background: var(--soft);
+  color: var(--accent);
+}
+
+@media (max-width: 576px) {
+  .filter-calendar {
+    width: calc(100vw - 18px);
+    border-radius: 15px;
+  }
+
+  .filter-calendar-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .filter-calendar-selects {
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+
+  .filter-calendar-nav {
+    justify-content: flex-end;
+  }
+
+  .filter-calendar-day {
+    min-height: 40px;
+  }
+}
+
+#service-filters {
+  display: grid;
+  grid-template-columns: 2fr repeat(2, minmax(0, 1fr));
+  gap: 18px 20px;
+  margin: 0;
+}
+#service-filters > div {
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  padding: 0;
+}
+#service-filters .form-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #625677;
+  margin-bottom: 8px;
+}
+#service-filters .form-control,
+#service-filters .form-select {
+  width: 100%;
+  min-height: 48px;
+  height: auto;
+  font-size: 14px;
+}
+#service-filters > .align-self-end .btn {
+  min-height: 48px;
+  border-radius: 12px;
+}
+@media (max-width: 850px) {
+  #service-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #service-filters > div:first-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 520px) {
+  #service-filters {
+    grid-template-columns: 1fr;
+  }
+  #service-filters > div:first-child {
+    grid-column: auto;
+  }
+}

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="800" viewBox="-300 -70 1460 800" fill="none">
+  <title>Przykładowy układ ulic</title>
+  <defs>
+    <!-- Small courtyards, terraces and apartment buildings. -->
+    <pattern id="houses" patternUnits="userSpaceOnUse" width="150" height="110">
+      <g fill="#161925" opacity=".045">
+        <path d="M7 6h21v8H14v12H7zM34 7h14v12H34zM9 34h14v10H9zM8 52h10v20H8zM27 27h24v7H35v10h-8zM31 55h20v7H31z"/>
+        <path d="M58 6h28v12h-9v-5H58zM95 7h8v20H89v-6h6zM58 27h20v9H58zM59 44h30v10H59zM96 35h8v31h-8z"/>
+        <path d="M114 7h27v10h-19v13h-8zM130 24h11v18h-11zM114 43h8v20h17v8h-25zM8 82h28v8H18v11H8z"/>
+        <path d="M44 74h12v17H44zM66 70h18v7H66zM63 84h9v17h-9zM83 84h20v8H90v9h-7zM115 82h22v18h-8V89h-14z"/>
+      </g>
+    </pattern>
+    <pattern id="blocks" width="112" height="91" patternUnits="userSpaceOnUse">
+      <path d="M0 0H112M0 0V91" stroke="white" stroke-width="10"/>
+      <path fill="#161925" opacity=".04" d="M8 9h43v9H18v24H8zM58 9h45v25h-9V18H58zM26 27h12v14H26zM49 32h20v7H49zM78 32h9v14h-9zM9 53h10v20h23v10H9zM32 52h24v10H32zM52 73h19V54h9v29H52zM92 42h11v41H92z"/>
+    </pattern>
+    <pattern id="trees" patternUnits="userSpaceOnUse" width="36" height="26">
+      <g fill="#161925" opacity=".035">
+        <circle cx="7" cy="8" r="4"/><circle cx="18" cy="17" r="5"/><circle cx="30" cy="6" r="3"/>
+      </g>
+    </pattern>
+    <g id="park">
+      <path id="park-edge" d="M0 0h122l-7 58-19 35H0z"/>
+      <use href="#park-edge" fill="#e1e4eb"/>
+      <use href="#park-edge" fill="url(#trees)"/>
+      <path d="M1 0l100 83M5 92 116 5M58 0v92" stroke="white" stroke-width="2.5" opacity=".77"/>
+      <circle cx="58" cy="46" r="11" fill="#e1e4eb" stroke="#fff" stroke-width="2"/>
+    </g>
+    <path id="wide" d="M-400 196H265C384 196 428 126 563 126H1450M-330 600C-126 576 -15 408 83 408H440Q509 408 564 381L1200 80M-54-240V241Q-54 272 -42 306L146 860M321-120V380Q321 425 340 471L556 930M580-50Q500 300 700 900"/>
+    <path id="river" d="M874-300C835-80 669 35 655 141C634 293 741 308 713 452S506 672 623 1000"/>
+    <path id="ring" d="M-40 534C115 477 226 667 396 558S600 307 771 362L1230 452"/>
+  </defs>
+  <rect x="-300" y="-70" width="1460" height="800" fill="#eef0f4"/>
+  <g transform="rotate(-16 200 330)">
+    <path d="M-510-320H1400V1150H-510z" fill="url(#houses)"/>
+    <path d="M-500-300H500V70H-500zM400 50H1320V891H400zM-430 0H-54V683H-430z" fill="url(#blocks)"/>
+    <path d="M8 515H828V1000H8z" fill="url(#blocks)" transform="rotate(32 130 521)"/>
+    <use href="#park" x="143" y="71"/>
+    <use href="#park" transform="translate(-51 255) scale(1.09 1.1)"/>
+    <use href="#park" transform="translate(331 286) scale(1.6 1.2)"/>
+    <use href="#park" transform="translate(235 420) rotate(3) scale(.77 1.25)"/>
+    <use href="#park" transform="translate(748 276) scale(1.6 1.3)"/>
+    <use href="#park" transform="translate(314 637) rotate(25)"/>
+    <g stroke="white" stroke-width="6">
+      <path d="M-270 70H434M-300 128H141M265 128H386M-300 251H142M202 251H450M-298 358H80M103 340H326M-46 365H185M147 303H328M-300 460H15M116 453H225M80 496H227M315 474H580M157 537V408M227 408V554M-179 370L66 746"/>
+      <path d="M-11-200V253M24 28V195M82-122V347M142-162V252M184 198V408M232 197V341M277 215V407M117 0V50M196-50V71M265-190V197M337-180V92M370 40V595M61 456V755M113 437V501"/>
+      <path d="M-100 493 48 349M-40 576 58 512M104 310V408M145 315V401M-108 310H-54M37 196V248M93 611H-294M194 502V605M275 580 89 760M318 523l-55 51M523 681 316 570"/>
+      <path d="M-200 114 87-120M-33 42 220-119M34-180 62 68M-255 320 60 698M343 622 615 861"/>
+    </g>
+    <g stroke="white" stroke-width="8">
+      <path d="M-22 70H380M265 70V196M142 196V251H83V408M227 408V556M-53 610 85 468M-165 694C89 540 330 739 476 890"/>
+    </g>
+    <use href="#ring" stroke="#161925" opacity=".055" stroke-width="13"/>
+    <use href="#ring" stroke="white" stroke-width="10"/>
+    <use href="#wide" stroke="#161925" opacity=".06" stroke-width="16"/>
+    <use href="#wide" stroke="white" stroke-width="13"/>
+    <use href="#wide" stroke="#161925" opacity=".065" stroke-width="1.5"/>
+    <g fill="#eef0f4" stroke="white" stroke-width="6">
+      <circle cx="321" cy="408" r="14"/><circle cx="-54" cy="196" r="11"/>
+    </g>
+  </g>
+  <use href="#river" stroke="#e1e4eb" stroke-width="116"/>
+  <use href="#river" stroke="white" stroke-width="84"/>
+  <use href="#river" stroke="#161925" stroke-opacity=".12" stroke-width="75"/>
+  <path d="m576 76 240 13M585 340l263-65M501 585l215 146" stroke="#161925" stroke-width="17" opacity=".1"/>
+  <path d="m576 76 240 13M585 340l263-65M501 585l215 146" stroke="white" stroke-width="13"/>
+  <g font-family="Arial, sans-serif" font-size="10" letter-spacing=".45" fill="#161925" opacity=".44" text-anchor="middle" transform="rotate(-16 200 330)">
+    <text x="21" y="192">Ogrodowa</text><text x="135" y="66">Słoneczna</text>
+    <text transform="translate(284 114) rotate(-90)">Lipowa</text>
+    <text x="25" y="244">Polna</text><text x="252" y="298">Długa</text>
+    <text x="148" y="399">Leśna</text><text x="82" y="608">Nadrzeczna</text>
+    <text x="330" y="66">Wspólna</text><text transform="translate(33 438) rotate(71)">Kościelna</text>
+    <text x="715" y="160" letter-spacing="2">JEŻYCE</text>
+  </g>
+</svg>

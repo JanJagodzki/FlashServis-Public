@@ -1,0 +1,27 @@
+.origin-choices {
+  border: 1px solid #e3deed;
+  border-radius: 12px;
+  padding: 14px;
+  min-width: 0;
+}
+.origin-choices legend {
+  font-size: 13px;
+  font-weight: 600;
+  width: auto;
+  padding: 0 6px;
+  color: #605773;
+}
+.auto-grid .origin-choices label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 8px 0;
+  font-weight: 400;
+}
+.auto-grid .origin-choices input {
+  width: 18px;
+  min-height: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: #4930b5;
+}

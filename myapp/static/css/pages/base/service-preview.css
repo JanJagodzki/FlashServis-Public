@@ -1,0 +1,86 @@
+/* Bootstrapowy podgląd ServiceJob (service_jobs / zestawy / KP). */
+#serviceJobModal .modal-dialog {
+  width: 100vw !important;
+  max-width: none !important;
+  height: 100vh !important;
+  max-height: none !important;
+  margin: 0 !important;
+}
+
+#serviceJobModal .modal-content {
+  width: 100vw !important;
+  height: 100vh !important;
+  max-height: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+
+#serviceJobModal .modal-body {
+  min-height: 0 !important;
+  height: calc(100vh - 58px) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
+/* Podgląd otwierany z mapy dashboardu. */
+.job-modal {
+  padding: 0 !important;
+}
+
+.job-modal-card {
+  width: 100vw !important;
+  max-width: none !important;
+  height: 100vh !important;
+  max-height: none !important;
+  border-radius: 0 !important;
+}
+
+.job-modal-body {
+  min-height: 0 !important;
+  height: 100% !important;
+  overflow-y: auto !important;
+}
+
+/* Historia urządzenia również wykorzystuje całą dostępną przestrzeń. */
+#historyModal {
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: none !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* W historii nie pokazujemy kolumny Uwagi. Cena zostaje ostatnią kolumną. */
+#historyModal table th:nth-child(6),
+#historyModal table td:nth-child(6),
+#clientHistory table th:nth-child(6),
+#clientHistory table td:nth-child(6) {
+  display: none !important;
+}
+
+/* Delikatne kolory CAŁEGO wiersza historii. */
+#historyModal tbody tr.history-visit-yes > td,
+#clientHistory tbody tr.history-visit-yes > td {
+  background: #eaf8ef !important;
+}
+
+#historyModal tbody tr.history-visit-no > td,
+#clientHistory tbody tr.history-visit-no > td {
+  background: #fff0f3 !important;
+}
+
+#historyModal tbody tr.history-visit-yes:hover > td,
+#clientHistory tbody tr.history-visit-yes:hover > td {
+  background: #def3e6 !important;
+}
+
+#historyModal tbody tr.history-visit-no:hover > td,
+#clientHistory tbody tr.history-visit-no:hover > td {
+  background: #ffe5ea !important;
+}
